@@ -2,6 +2,7 @@ import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Linking, StyleSheet, Text, View } from "react-native";
 import { apiRequest } from "../api/client";
+import DateField from "../components/DateField";
 import PhotoStep from "../components/PhotoStep";
 import SelectField from "../components/SelectField";
 import type { Option } from "../components/ui";
@@ -70,26 +71,7 @@ function labelOf<T extends string>(opts: Option<T>[], v: T | null) {
   return opts.find((o) => o.value === v)?.label ?? "-";
 }
 
-// "15062003" -> "15/06/2003"
-function formatDob(input: string) {
-  const d = input.replace(/\D/g, "").slice(0, 8);
-  if (d.length <= 2) return d;
-  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
-  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
-}
-
-// "15/06/2003" -> "2003-06-15" (format required by the API), or null
-function dobToIso(dob: string): string | null {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dob);
-  if (!m) return null;
-  const [, dd, mm, yyyy] = m;
-  const d = new Date(`${yyyy}-${mm}-${dd}T00:00:00Z`);
-  if (isNaN(d.getTime())) return null;
-  if (d.getUTCMonth() + 1 !== Number(mm) || d.getUTCDate() !== Number(dd))
-    return null;
-  return `${yyyy}-${mm}-${dd}`;
-}
-
+// iso = "AAAA-MM-JJ"
 function ageFrom(iso: string): number {
   const d = new Date(iso + "T00:00:00Z");
   const now = new Date();
@@ -99,12 +81,18 @@ function ageFrom(iso: string): number {
   return age;
 }
 
+function tooYoungMessage(g: "male" | "female") {
+  return g === "female"
+    ? `Les femmes doivent avoir ${MIN_AGE.female} ans ou plus.`
+    : `Les hommes doivent avoir ${MIN_AGE.male} ans ou plus.`;
+}
+
 export default function Application() {
   const router = useRouter();
   const [step, setStep] = useState(1);
 
   const [fullName, setFullName] = useState("");
-  const [dob, setDob] = useState("");
+  const [dob, setDob] = useState(""); // "AAAA-MM-JJ"
   const [gender, setGender] = useState<"male" | "female" | null>(null);
   const [country, setCountry] = useState("TG");
   const [city, setCity] = useState("");
@@ -134,24 +122,32 @@ export default function Application() {
       .catch(() => {});
   }, []);
 
+  function clearError(key: string) {
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  // Live age check, depends on the selected gender
+  const minAge = gender ? MIN_AGE[gender] : null;
+  const tooYoung = !!dob && !!gender && ageFrom(dob) < MIN_AGE[gender];
+  const dobError =
+    errors.date_of_birth ??
+    (tooYoung && gender ? tooYoungMessage(gender) : undefined);
+  const dobHint = minAge !== null ? `Âge minimum : ${minAge} ans.` : undefined;
+
   function validate() {
     const e: Record<string, string> = {};
     const req = "Ce champ est obligatoire.";
 
     if (!fullName.trim()) e.full_name = req;
 
-    const iso = dobToIso(dob);
     if (!dob) e.date_of_birth = req;
-    else if (!iso) e.date_of_birth = "Date invalide (JJ/MM/AAAA).";
-    else if (gender) {
-      const minAge = MIN_AGE[gender];
-      if (ageFrom(iso) < minAge) {
-        e.date_of_birth =
-          gender === "female"
-            ? `Les femmes doivent avoir ${minAge} ans ou plus.`
-            : `Les hommes doivent avoir ${minAge} ans ou plus.`;
-      }
-    }
+    else if (gender && ageFrom(dob) < MIN_AGE[gender])
+      e.date_of_birth = tooYoungMessage(gender);
 
     if (!gender) e.gender = req;
     if (!city.trim()) e.city = req;
@@ -180,7 +176,7 @@ export default function Application() {
     if (!validate()) return;
     const payload = {
       full_name: fullName.trim(),
-      date_of_birth: dobToIso(dob),
+      date_of_birth: dob,
       gender,
       nationality: "TG",
       country_of_residence: country,
@@ -221,7 +217,7 @@ export default function Application() {
 
   const reviewRows: [string, string][] = [
     ["Nom complet", fullName.trim()],
-    ["Date de naissance", dob],
+    ["Date de naissance", dob ? dob.split("-").reverse().join("/") : ""],
     ["Genre", labelOf(GENDERS, gender)],
     ["Nationalité", "Togolaise"],
     ["Résidence", `${city.trim()}, ${labelOf(COUNTRIES, country)}`],
@@ -265,22 +261,27 @@ export default function Application() {
               />
 
               <Row>
-                <Field
+                <DateField
                   half
                   label="Date de naissance"
                   value={dob}
-                  onChangeText={(t) => setDob(formatDob(t))}
-                  keyboardType="number-pad"
-                  maxLength={10}
-                  placeholder="jj/mm/aaaa"
-                  error={errors.date_of_birth}
+                  onChange={(v) => {
+                    setDob(v);
+                    clearError("date_of_birth");
+                  }}
+                  hint={dobHint}
+                  error={dobError}
                 />
                 <SelectField
                   half
                   label="Genre"
                   options={GENDERS}
                   value={gender}
-                  onChange={setGender}
+                  onChange={(v) => {
+                    setGender(v);
+                    clearError("gender");
+                    clearError("date_of_birth");
+                  }}
                   error={errors.gender}
                 />
               </Row>
