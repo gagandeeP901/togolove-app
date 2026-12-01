@@ -1,4 +1,3 @@
-import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import {
@@ -11,22 +10,13 @@ import {
 } from "react-native";
 import { deletePhoto, uploadPhoto } from "../api/photos";
 import { fonts, light } from "../config/theme";
+import { compressImage } from "../utils/compressImage";
 import { ButtonRow, PrimaryButton, SecondaryButton } from "./ui";
 
-const MAX_SIDE = 1600;
 const MIN_SIDE = 600;
 const SLOTS = [1, 2, 3, 4, 5];
 
 type SlotState = { uri: string | null; busy: boolean };
-
-async function compress(uri: string, width: number, height: number) {
-  const ctx = ImageManipulator.manipulate(uri);
-  if (Math.max(width, height) > MAX_SIDE) {
-    ctx.resize(width >= height ? { width: MAX_SIDE } : { height: MAX_SIDE });
-  }
-  const ref = await ctx.renderAsync();
-  return ref.saveAsync({ compress: 0.8, format: SaveFormat.JPEG });
-}
 
 export default function PhotoStep(props: {
   onBack: () => void;
@@ -40,6 +30,7 @@ export default function PhotoStep(props: {
     5: { uri: null, busy: false },
   });
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
 
   const count = SLOTS.filter((n) => slots[n].uri).length;
 
@@ -49,21 +40,22 @@ export default function PhotoStep(props: {
 
   async function pick(slot: number) {
     setError(null);
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 1,
-    });
-    if (res.canceled) return;
-
-    const asset = res.assets[0];
-    if (Math.min(asset.width, asset.height) < MIN_SIDE) {
-      setError("Photo trop petite : 600 px minimum sur le plus petit côté.");
-      return;
-    }
-
-    patch(slot, { busy: true });
+    setDetail(null);
     try {
-      const out = await compress(asset.uri, asset.width, asset.height);
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 1,
+      });
+      if (res.canceled) return;
+
+      const asset = res.assets[0];
+      if (Math.min(asset.width, asset.height) < MIN_SIDE) {
+        setError("Photo trop petite : 600 px minimum sur le plus petit côté.");
+        return;
+      }
+
+      patch(slot, { busy: true });
+      const out = await compressImage(asset.uri, asset.width, asset.height);
       console.log("PHOTO", slot, out.width, "x", out.height);
       await uploadPhoto(slot, out.uri);
       patch(slot, { uri: out.uri, busy: false });
@@ -71,6 +63,7 @@ export default function PhotoStep(props: {
       console.log("PHOTO ERROR", e);
       patch(slot, { busy: false });
       setError("Échec de l’envoi. Réessayez.");
+      setDetail(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -132,6 +125,9 @@ export default function PhotoStep(props: {
       </View>
 
       {error && <Text style={styles.error}>{error}</Text>}
+      {__DEV__ && detail ? (
+        <Text style={styles.detail}>Détail technique (dev) : {detail}</Text>
+      ) : null}
 
       <ButtonRow>
         <SecondaryButton title="Retour" onPress={props.onBack} />
@@ -208,4 +204,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   error: { color: light.error, fontSize: 12, marginTop: 10 },
+  detail: { color: light.textMuted, fontSize: 11, marginTop: 4 },
 });

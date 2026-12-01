@@ -1,5 +1,5 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import {
     Modal,
     Platform,
@@ -15,7 +15,7 @@ type Props = {
   value: string; // "AAAA-MM-JJ" or ""
   onChange: (iso: string) => void;
   error?: string;
-  hint?: string;
+  footer?: ReactNode;
   half?: boolean;
 };
 
@@ -35,6 +35,7 @@ export default function DateField(props: Props) {
   const [open, setOpen] = useState(false);
   const [temp, setTemp] = useState<Date>(new Date(2000, 0, 1));
   const today = new Date();
+  const oldest = new Date(1900, 0, 1);
 
   function openPicker() {
     setTemp(props.value ? fromIso(props.value) : new Date(2000, 0, 1));
@@ -55,16 +56,14 @@ export default function DateField(props: Props) {
         <Text style={s.icon}>📅</Text>
       </Pressable>
 
-      {props.error ? (
-        <Text style={s.error}>{props.error}</Text>
-      ) : props.hint ? (
-        <Text style={s.hint}>{props.hint}</Text>
-      ) : null}
+      {props.error ? <Text style={s.error}>{props.error}</Text> : null}
+      {props.footer ? <View>{props.footer}</View> : null}
 
       {open && Platform.OS === "android" && (
         <DateTimePicker
           value={temp}
           mode="date"
+          minimumDate={oldest}
           maximumDate={today}
           onChange={(event, date) => {
             setOpen(false);
@@ -87,6 +86,7 @@ export default function DateField(props: Props) {
                 mode="date"
                 display="spinner"
                 themeVariant="light"
+                minimumDate={oldest}
                 maximumDate={today}
                 onChange={(_, date) => date && setTemp(date)}
               />
@@ -133,7 +133,6 @@ const s = StyleSheet.create({
   placeholder: { color: light.textMuted },
   icon: { fontSize: 14 },
   error: { color: light.error, fontSize: 12, marginTop: 4 },
-  hint: { color: light.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",

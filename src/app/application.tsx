@@ -87,6 +87,26 @@ function tooYoungMessage(g: "male" | "female") {
     : `Les hommes doivent avoir ${MIN_AGE.male} ans ou plus.`;
 }
 
+// Two boxes under the date field: the one of the selected gender is highlighted
+function AgeRules(props: { gender: "male" | "female" | null }) {
+  const male = props.gender === "male";
+  const female = props.gender === "female";
+  return (
+    <View style={styles.rules}>
+      <View style={[styles.rule, male && styles.ruleOn]}>
+        <Text style={[styles.ruleText, male && styles.ruleTextOn]}>
+          Hommes : min. {MIN_AGE.male} ans
+        </Text>
+      </View>
+      <View style={[styles.rule, female && styles.ruleOn]}>
+        <Text style={[styles.ruleText, female && styles.ruleTextOn]}>
+          Femmes : min. {MIN_AGE.female} ans
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 export default function Application() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -131,13 +151,18 @@ export default function Application() {
     });
   }
 
-  // Live age check, depends on the selected gender
-  const minAge = gender ? MIN_AGE[gender] : null;
-  const tooYoung = !!dob && !!gender && ageFrom(dob) < MIN_AGE[gender];
+  // Live date check (invalid date, or too young for the selected gender)
+  const age = dob ? ageFrom(dob) : null;
+  const badDate = age !== null && (age < 0 || age > 100);
+  const tooYoung =
+    age !== null && !badDate && !!gender && age < MIN_AGE[gender];
   const dobError =
     errors.date_of_birth ??
-    (tooYoung && gender ? tooYoungMessage(gender) : undefined);
-  const dobHint = minAge !== null ? `Âge minimum : ${minAge} ans.` : undefined;
+    (badDate
+      ? "Date invalide."
+      : tooYoung && gender
+        ? tooYoungMessage(gender)
+        : undefined);
 
   function validate() {
     const e: Record<string, string> = {};
@@ -146,7 +171,8 @@ export default function Application() {
     if (!fullName.trim()) e.full_name = req;
 
     if (!dob) e.date_of_birth = req;
-    else if (gender && ageFrom(dob) < MIN_AGE[gender])
+    else if (badDate) e.date_of_birth = "Date invalide.";
+    else if (gender && age !== null && age < MIN_AGE[gender])
       e.date_of_birth = tooYoungMessage(gender);
 
     if (!gender) e.gender = req;
@@ -269,8 +295,8 @@ export default function Application() {
                     setDob(v);
                     clearError("date_of_birth");
                   }}
-                  hint={dobHint}
                   error={dobError}
+                  footer={<AgeRules gender={gender} />}
                 />
                 <SelectField
                   half
@@ -491,6 +517,20 @@ const styles = StyleSheet.create({
   spacer: { flex: 1 },
   continueWrap: { alignItems: "flex-end", marginTop: 24 },
   summaryError: { color: light.error, fontSize: 12, marginTop: 14 },
+
+  rules: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
+  rule: {
+    borderWidth: 1,
+    borderColor: light.border,
+    backgroundColor: light.background,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  ruleOn: { borderColor: light.gold, backgroundColor: light.goldSoft },
+  ruleText: { color: light.textMuted, fontSize: 11 },
+  ruleTextOn: { color: light.goldDark, fontWeight: "700" },
+
   reviewBox: {
     backgroundColor: light.background,
     borderRadius: 12,

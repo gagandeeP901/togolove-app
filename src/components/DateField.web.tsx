@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { light } from "../config/theme";
 
@@ -6,7 +7,7 @@ type Props = {
   value: string; // "AAAA-MM-JJ" or ""
   onChange: (iso: string) => void;
   error?: string;
-  hint?: string;
+  footer?: ReactNode;
   half?: boolean;
 };
 
@@ -23,6 +24,7 @@ export default function DateField(props: Props) {
       <input
         type="date"
         value={props.value}
+        min="1900-01-01"
         max={todayIso()}
         onChange={(e) => props.onChange(e.target.value)}
         style={{
@@ -38,11 +40,8 @@ export default function DateField(props: Props) {
           outline: "none",
         }}
       />
-      {props.error ? (
-        <Text style={s.error}>{props.error}</Text>
-      ) : props.hint ? (
-        <Text style={s.hint}>{props.hint}</Text>
-      ) : null}
+      {props.error ? <Text style={s.error}>{props.error}</Text> : null}
+      {props.footer ? <View>{props.footer}</View> : null}
     </View>
   );
 }
@@ -57,5 +56,4 @@ const s = StyleSheet.create({
     marginBottom: 6,
   },
   error: { color: light.error, fontSize: 12, marginTop: 4 },
-  hint: { color: light.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 },
 });
