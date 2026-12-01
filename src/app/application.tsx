@@ -3,25 +3,50 @@ import { useEffect, useState } from "react";
 import { Image, Linking, StyleSheet, Text, View } from "react-native";
 import { apiRequest } from "../api/client";
 import PhotoStep from "../components/PhotoStep";
+import SelectField from "../components/SelectField";
 import type { Option } from "../components/ui";
 import {
   ButtonRow,
   Card,
-  ChoiceField,
   Field,
   FixedField,
   Grid,
   PageTitle,
   PrimaryButton,
+  Row,
   Screen,
   SecondaryButton,
   Stepper,
 } from "../components/ui";
+import { MIN_AGE } from "../config/rules";
 import { fonts, light } from "../config/theme";
 
 const GENDERS: Option<"male" | "female">[] = [
   { value: "male", label: "Homme" },
   { value: "female", label: "Femme" },
+];
+const COUNTRIES: Option<string>[] = [
+  { value: "TG", label: "Togo" },
+  { value: "FR", label: "France" },
+  { value: "BE", label: "Belgique" },
+  { value: "CA", label: "Canada" },
+  { value: "US", label: "États-Unis" },
+  { value: "GB", label: "Royaume-Uni" },
+  { value: "DE", label: "Allemagne" },
+  { value: "CH", label: "Suisse" },
+  { value: "IT", label: "Italie" },
+  { value: "ES", label: "Espagne" },
+  { value: "NL", label: "Pays-Bas" },
+  { value: "CI", label: "Côte d’Ivoire" },
+  { value: "BJ", label: "Bénin" },
+  { value: "GH", label: "Ghana" },
+  { value: "NG", label: "Nigeria" },
+  { value: "BF", label: "Burkina Faso" },
+  { value: "SN", label: "Sénégal" },
+  { value: "GA", label: "Gabon" },
+  { value: "CM", label: "Cameroun" },
+  { value: "ZA", label: "Afrique du Sud" },
+  { value: "AE", label: "Émirats arabes unis" },
 ];
 const MARITAL: Option<"single" | "divorced" | "widowed">[] = [
   { value: "single", label: "Célibataire" },
@@ -32,7 +57,8 @@ const LOOKING: Option<"marriage" | "serious_relationship">[] = [
   { value: "marriage", label: "Mariage" },
   { value: "serious_relationship", label: "Relation sérieuse" },
 ];
-const CHILDREN: Option<"yes" | "no">[] = [
+const CHILDREN: Option<"none" | "yes" | "no">[] = [
+  { value: "none", label: "Non précisé" },
   { value: "yes", label: "Oui" },
   { value: "no", label: "Non" },
 ];
@@ -44,10 +70,28 @@ function labelOf<T extends string>(opts: Option<T>[], v: T | null) {
   return opts.find((o) => o.value === v)?.label ?? "-";
 }
 
-function ageFrom(dob: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
-  const d = new Date(dob + "T00:00:00Z");
+// "15062003" -> "15/06/2003"
+function formatDob(input: string) {
+  const d = input.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+// "15/06/2003" -> "2003-06-15" (format required by the API), or null
+function dobToIso(dob: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dob);
+  if (!m) return null;
+  const [, dd, mm, yyyy] = m;
+  const d = new Date(`${yyyy}-${mm}-${dd}T00:00:00Z`);
   if (isNaN(d.getTime())) return null;
+  if (d.getUTCMonth() + 1 !== Number(mm) || d.getUTCDate() !== Number(dd))
+    return null;
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function ageFrom(iso: string): number {
+  const d = new Date(iso + "T00:00:00Z");
   const now = new Date();
   let age = now.getUTCFullYear() - d.getUTCFullYear();
   const m = now.getUTCMonth() - d.getUTCMonth();
@@ -62,7 +106,7 @@ export default function Application() {
   const [fullName, setFullName] = useState("");
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState<"male" | "female" | null>(null);
-  const [country, setCountry] = useState("");
+  const [country, setCountry] = useState("TG");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [profession, setProfession] = useState("");
@@ -74,7 +118,7 @@ export default function Application() {
   >(null);
   const [ageMin, setAgeMin] = useState("");
   const [ageMax, setAgeMax] = useState("");
-  const [children, setChildren] = useState<"yes" | "no" | null>(null);
+  const [children, setChildren] = useState<"none" | "yes" | "no">("none");
   const [education, setEducation] = useState("");
   const [tiktok, setTiktok] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -96,14 +140,20 @@ export default function Application() {
 
     if (!fullName.trim()) e.full_name = req;
 
-    const age = ageFrom(dob);
+    const iso = dobToIso(dob);
     if (!dob) e.date_of_birth = req;
-    else if (age === null) e.date_of_birth = "Format : AAAA-MM-JJ.";
-    else if (age < 26) e.date_of_birth = "Vous devez avoir 26 ans ou plus.";
+    else if (!iso) e.date_of_birth = "Date invalide (JJ/MM/AAAA).";
+    else if (gender) {
+      const minAge = MIN_AGE[gender];
+      if (ageFrom(iso) < minAge) {
+        e.date_of_birth =
+          gender === "female"
+            ? `Les femmes doivent avoir ${minAge} ans ou plus.`
+            : `Les hommes doivent avoir ${minAge} ans ou plus.`;
+      }
+    }
 
     if (!gender) e.gender = req;
-    if (!/^[A-Z]{2}$/.test(country))
-      e.country_of_residence = "Code pays à 2 lettres (ex. TG, FR).";
     if (!city.trim()) e.city = req;
     if (!/^\+[1-9]\d{7,14}$/.test(phone))
       e.phone = "Format international, ex. +22890123456.";
@@ -130,7 +180,7 @@ export default function Application() {
     if (!validate()) return;
     const payload = {
       full_name: fullName.trim(),
-      date_of_birth: dob,
+      date_of_birth: dobToIso(dob),
       gender,
       nationality: "TG",
       country_of_residence: country,
@@ -141,7 +191,7 @@ export default function Application() {
       looking_for: looking,
       preferred_age_min: Number(ageMin),
       preferred_age_max: Number(ageMax),
-      has_children: children === null ? null : children === "yes",
+      has_children: children === "none" ? null : children === "yes",
       education_level: education.trim() || null,
       tiktok_username: tiktok,
     };
@@ -173,8 +223,8 @@ export default function Application() {
     ["Nom complet", fullName.trim()],
     ["Date de naissance", dob],
     ["Genre", labelOf(GENDERS, gender)],
-    ["Nationalité", "Togolaise (TG)"],
-    ["Résidence", `${city.trim()}, ${country}`],
+    ["Nationalité", "Togolaise"],
+    ["Résidence", `${city.trim()}, ${labelOf(COUNTRIES, country)}`],
     ["Téléphone", phone],
     ["Profession", profession.trim()],
     ["Situation", labelOf(MARITAL, marital)],
@@ -193,7 +243,7 @@ export default function Application() {
 
       <Stepper
         step={step}
-        labels={["Profil", "Photos", "Résumé"]}
+        labels={["Profil", "Photos", "Vérification"]}
         onStepPress={setStep}
       />
 
@@ -202,8 +252,8 @@ export default function Application() {
           <View>
             <Text style={styles.heading}>Votre profil</Text>
             <Text style={styles.sub}>
-              Tous les champs sont obligatoires, sauf ceux marqués «
-              (facultatif) ».
+              Tous les champs sont obligatoires, sauf ceux marqués « facultatif
+              ».
             </Text>
 
             <Grid>
@@ -211,111 +261,128 @@ export default function Application() {
                 label="Nom complet"
                 value={fullName}
                 onChangeText={setFullName}
-                placeholder="Kofi Mensah"
                 error={errors.full_name}
               />
-              <Field
-                half
-                label="Date de naissance (AAAA-MM-JJ)"
-                value={dob}
-                onChangeText={setDob}
-                placeholder="1995-04-12"
-                error={errors.date_of_birth}
-              />
-              <ChoiceField
-                half
-                label="Genre"
-                options={GENDERS}
-                value={gender}
-                onChange={setGender}
-                error={errors.gender}
-              />
-              <FixedField half label="Nationalité" value="Togolaise (TG)" />
-              <Field
-                half
-                label="Pays de résidence"
-                value={country}
-                onChangeText={(t) => setCountry(t.toUpperCase())}
-                maxLength={2}
-                autoCapitalize="characters"
-                placeholder="TG"
-                hint="Code à 2 lettres, ex. TG, FR."
-                error={errors.country_of_residence}
-              />
-              <Field
-                half
-                label="Ville"
-                value={city}
-                onChangeText={setCity}
-                placeholder="Lomé"
-                error={errors.city}
-              />
-              <Field
-                half
-                label="Téléphone"
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                placeholder="+22890123456"
-                error={errors.phone}
-              />
-              <Field
-                half
-                label="Profession"
-                value={profession}
-                onChangeText={setProfession}
-                placeholder="Ingénieur"
-                error={errors.profession}
-              />
-              <ChoiceField
-                half
-                label="Situation matrimoniale"
-                options={MARITAL}
-                value={marital}
-                onChange={setMarital}
-                error={errors.marital_status}
-              />
-              <ChoiceField
-                half
-                label="Je recherche"
-                options={LOOKING}
-                value={looking}
-                onChange={setLooking}
-                error={errors.looking_for}
-              />
-              <Field
-                half
-                label="Âge minimum souhaité"
-                value={ageMin}
-                onChangeText={setAgeMin}
-                keyboardType="number-pad"
-                maxLength={2}
-                placeholder="18 ou plus"
-                error={errors.preferred_age_min}
-              />
-              <Field
-                half
-                label="Âge maximum souhaité"
-                value={ageMax}
-                onChangeText={setAgeMax}
-                keyboardType="number-pad"
-                maxLength={2}
-                placeholder="99 maximum"
-                error={errors.preferred_age_max}
-              />
-              <ChoiceField
-                half
-                label="Avez-vous des enfants ? (facultatif)"
-                options={CHILDREN}
-                value={children}
-                onChange={setChildren}
-              />
-              <Field
-                label="Niveau d’études (facultatif)"
-                value={education}
-                onChangeText={setEducation}
-                placeholder="Master"
-              />
+
+              <Row>
+                <Field
+                  half
+                  label="Date de naissance"
+                  value={dob}
+                  onChangeText={(t) => setDob(formatDob(t))}
+                  keyboardType="number-pad"
+                  maxLength={10}
+                  placeholder="jj/mm/aaaa"
+                  error={errors.date_of_birth}
+                />
+                <SelectField
+                  half
+                  label="Genre"
+                  options={GENDERS}
+                  value={gender}
+                  onChange={setGender}
+                  error={errors.gender}
+                />
+              </Row>
+
+              <Row>
+                <FixedField half label="Nationalité" value="Togolaise" />
+                <SelectField
+                  half
+                  label="Pays de résidence"
+                  options={COUNTRIES}
+                  value={country}
+                  onChange={setCountry}
+                />
+              </Row>
+
+              <Row>
+                <Field
+                  half
+                  label="Ville"
+                  value={city}
+                  onChangeText={setCity}
+                  error={errors.city}
+                />
+                <Field
+                  half
+                  label="Téléphone"
+                  value={phone}
+                  onChangeText={setPhone}
+                  keyboardType="phone-pad"
+                  placeholder="+22890123456"
+                  hint="Format international, ex. +22890123456."
+                  error={errors.phone}
+                />
+              </Row>
+
+              <Row>
+                <Field
+                  half
+                  label="Profession"
+                  value={profession}
+                  onChangeText={setProfession}
+                  error={errors.profession}
+                />
+                <SelectField
+                  half
+                  label="Situation matrimoniale"
+                  options={MARITAL}
+                  value={marital}
+                  onChange={setMarital}
+                  error={errors.marital_status}
+                />
+              </Row>
+
+              <Row>
+                <SelectField
+                  half
+                  label="Je recherche"
+                  options={LOOKING}
+                  value={looking}
+                  onChange={setLooking}
+                  error={errors.looking_for}
+                />
+                <Field
+                  half
+                  label="Âge minimum souhaité"
+                  value={ageMin}
+                  onChangeText={setAgeMin}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  error={errors.preferred_age_min}
+                />
+              </Row>
+
+              <Row>
+                <Field
+                  half
+                  label="Âge maximum souhaité"
+                  value={ageMax}
+                  onChangeText={setAgeMax}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  error={errors.preferred_age_max}
+                />
+                <SelectField
+                  half
+                  label="Avez-vous des enfants ? (facultatif)"
+                  options={CHILDREN}
+                  value={children}
+                  onChange={setChildren}
+                />
+              </Row>
+
+              <Row>
+                <Field
+                  half
+                  label="Niveau d’études (facultatif)"
+                  value={education}
+                  onChangeText={setEducation}
+                />
+                <View style={styles.spacer} />
+              </Row>
+
               <Field
                 label="Nom d’utilisateur TikTok"
                 value={tiktok}
@@ -325,15 +392,18 @@ export default function Application() {
                 error={errors.tiktok_username}
                 hint={
                   <>
-                    Vous devez suivre la page TikTok officielle TOGOLOVE.
-                    L’équipe vérifie cela manuellement.{" "}
+                    Vous devez suivre la page officielle TOGOLOVE sur TikTok.
+                    Notre équipe le vérifiera manuellement.
                     {tiktokUrl ? (
-                      <Text
-                        style={styles.link}
-                        onPress={() => Linking.openURL(tiktokUrl)}
-                      >
-                        Ouvrir la page TikTok TOGOLOVE
-                      </Text>
+                      <>
+                        {"\n"}
+                        <Text
+                          style={styles.link}
+                          onPress={() => Linking.openURL(tiktokUrl)}
+                        >
+                          Ouvrir la page TikTok TOGOLOVE
+                        </Text>
+                      </>
                     ) : null}
                   </>
                 }
@@ -346,9 +416,9 @@ export default function Application() {
               </Text>
             )}
 
-            <ButtonRow>
+            <View style={styles.continueWrap}>
               <PrimaryButton title="Continuer" onPress={onContinue} />
-            </ButtonRow>
+            </View>
           </View>
         )}
 
@@ -412,7 +482,13 @@ const styles = StyleSheet.create({
   back: { color: light.pageGold, fontSize: 15 },
   heading: { fontFamily: fonts.serif, fontSize: 22, color: light.text },
   sub: { color: light.textMuted, fontSize: 13, marginTop: 6, lineHeight: 19 },
-  link: { color: light.goldDark, fontWeight: "700" },
+  link: {
+    color: light.goldDark,
+    fontWeight: "700",
+    textDecorationLine: "underline",
+  },
+  spacer: { flex: 1 },
+  continueWrap: { alignItems: "flex-end", marginTop: 24 },
   summaryError: { color: light.error, fontSize: 12, marginTop: 14 },
   reviewBox: {
     backgroundColor: light.background,

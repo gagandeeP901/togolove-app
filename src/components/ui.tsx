@@ -1,12 +1,12 @@
 import { ReactNode } from "react";
 import {
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TextInputProps,
-    View,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
 } from "react-native";
 import { fonts, light } from "../config/theme";
 
@@ -79,6 +79,10 @@ export function Stepper(props: {
 
 export function Grid(props: { children: ReactNode }) {
   return <View style={s.grid}>{props.children}</View>;
+}
+
+export function Row(props: { children: ReactNode }) {
+  return <View style={s.row}>{props.children}</View>;
 }
 
 type FieldProps = TextInputProps & {
@@ -259,9 +263,10 @@ const s = StyleSheet.create({
   stepLabel: { color: light.pageMuted, fontSize: 12 },
   stepLabelOn: { color: light.pageText, fontWeight: "600" },
 
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 16 },
+  grid: { gap: 16, marginTop: 16 },
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
   full: { width: "100%" },
-  half: { flexGrow: 1, flexBasis: 240 },
+  half: { flex: 1, minWidth: 0 },
 
   label: {
     color: light.text,

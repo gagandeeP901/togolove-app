@@ -1,122 +1,97 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { colors, fonts } from "../config/theme";
 
-export default function Login() {
+export default function Welcome() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Pressable onPress={() => router.back()}>
-        <Text style={styles.back}>← Retour</Text>
-      </Pressable>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" />
 
-      <View style={styles.header}>
+      <View style={styles.top}>
         <Text style={styles.heart}>♥</Text>
-        <Text style={styles.title}>Connexion</Text>
-        <Text style={styles.subtitle}>Heureux de vous revoir</Text>
+        <Text style={styles.logo}>TOGOLOVE</Text>
+        <Text style={styles.subLogo}>VIP MATCHMAKING</Text>
       </View>
 
-      <View style={styles.form}>
-        <Text style={styles.label}>E-mail</Text>
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="vous@exemple.com"
-          placeholderTextColor={colors.textMuted}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
+      <Text style={styles.slogan}>
+        One Nation. One Connection. A Lifetime of Love.
+      </Text>
 
-        <Text style={styles.label}>Mot de passe</Text>
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="••••••••"
-          placeholderTextColor={colors.textMuted}
-          secureTextEntry
-        />
-
-        <Pressable>
-          <Text style={styles.link}>Mot de passe oublié ?</Text>
-        </Pressable>
-
+      <View style={styles.bottom}>
         <Pressable
           style={styles.btnGold}
           onPress={() => router.push("/register")}
         >
-          <Text style={styles.btnGoldText}>Se connecter</Text>
+          <Text style={styles.btnGoldText}>Créer un compte</Text>
         </Pressable>
 
-        <Text style={styles.bottomText}>
-          Pas encore de compte ?{" "}
-          <Text style={styles.linkInline}>Créer un compte</Text>
+        <Pressable
+          style={styles.btnOutline}
+          onPress={() => router.push("/login")}
+        >
+          <Text style={styles.btnOutlineText}>Connexion</Text>
+        </Pressable>
+
+        <Text style={styles.note}>
+          Service privé · Réservé aux Togolais (femmes 23+, hommes 26+)
         </Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 28, paddingVertical: 56 },
-  back: { color: colors.gold, fontSize: 15 },
-  header: { alignItems: "center", marginTop: 36, marginBottom: 36 },
-  heart: { fontSize: 32, color: colors.gold, marginBottom: 8 },
-  title: {
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+    paddingHorizontal: 28,
+    paddingVertical: 56,
+    justifyContent: "space-between",
+  },
+  top: { alignItems: "center", marginTop: 60 },
+  heart: { fontSize: 44, color: colors.gold, marginBottom: 12 },
+  logo: {
     fontFamily: fonts.serif,
-    fontSize: 32,
+    fontSize: 40,
+    letterSpacing: 6,
     color: colors.gold,
-    letterSpacing: 2,
   },
-  subtitle: { color: colors.textMuted, fontSize: 14, marginTop: 6 },
-  form: { gap: 8 },
-  label: { color: colors.cream, fontSize: 13, marginTop: 10 },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.goldDark,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    color: colors.text,
-    fontSize: 16,
-  },
-  link: {
-    color: colors.gold,
+  subLogo: {
     fontSize: 13,
-    textAlign: "right",
-    marginTop: 6,
+    letterSpacing: 8,
+    color: colors.textMuted,
+    marginTop: 8,
   },
+  slogan: {
+    fontFamily: fonts.serif,
+    fontSize: 18,
+    fontStyle: "italic",
+    textAlign: "center",
+    color: colors.cream,
+    lineHeight: 28,
+  },
+  bottom: { gap: 14 },
   btnGold: {
     backgroundColor: colors.gold,
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",
-    marginTop: 24,
   },
   btnGoldText: { color: colors.background, fontSize: 16, fontWeight: "700" },
-  bottomText: {
-    color: colors.textMuted,
-    fontSize: 13,
-    textAlign: "center",
-    marginTop: 20,
+  btnOutline: {
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    paddingVertical: 16,
+    borderRadius: 14,
+    alignItems: "center",
   },
-  linkInline: { color: colors.gold, fontWeight: "600" },
+  btnOutlineText: { color: colors.gold, fontSize: 16, fontWeight: "600" },
+  note: {
+    color: colors.textMuted,
+    fontSize: 12,
+    textAlign: "center",
+    marginTop: 6,
+  },
 });

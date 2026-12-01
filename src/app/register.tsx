@@ -37,7 +37,7 @@ export default function Register() {
         ← Accueil
       </Link>
 
-      <PageTitle subtitle="Réservé aux Togolais de 26 ans et plus">
+      <PageTitle subtitle="Réservé aux Togolais : femmes dès 23 ans, hommes dès 26 ans">
         Créer un compte
       </PageTitle>
 
