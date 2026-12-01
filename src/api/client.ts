@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+import { clearToken, getToken } from "../auth/session";
 import { ENV } from "../config/env";
 import { getMock } from "../mocks";
 
@@ -10,28 +12,53 @@ export type ApiError = {
   status?: number;
 };
 
+export function asApiError(e: unknown): ApiError {
+  if (e && typeof e === "object" && "code" in e) return e as ApiError;
+  return { message: "Une erreur est survenue. Réessayez.", code: "unknown" };
+}
+
 export async function apiRequest<T>(
   method: string,
   path: string,
   body?: unknown,
 ): Promise<T> {
   if (ENV.USE_MOCKS) {
-    return getMock(method, path) as T;
+    return getMock(method, path, body) as T;
   }
 
-  const response = await fetch(`${ENV.API_BASE_URL}${BASE_PATH}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "Accept-Language": "fr",
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const token = await getToken();
 
-  const json = await response.json();
+  let response: Response;
+  try {
+    response = await fetch(`${ENV.API_BASE_URL}${BASE_PATH}${path}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "Accept-Language": "fr",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw {
+      message: "Pas de connexion internet. Vérifiez votre réseau et réessayez.",
+      code: "network_error",
+    } as ApiError;
+  }
+
+  const json = await response.json().catch(() => ({}));
+
   if (!response.ok) {
-    throw { ...json, status: response.status } as ApiError;
+    const error = { ...json, status: response.status } as ApiError;
+    // Contract rule 1: on 401 clear the token and go to Login
+    // (not on the login endpoint itself: there 401 = wrong credentials)
+    if (response.status === 401 && path !== "/auth/login") {
+      await clearToken();
+      router.replace("/login");
+    }
+    throw error;
   }
+
   return json as T;
 }

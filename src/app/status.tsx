@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { apiRequest } from "../api/client";
@@ -138,6 +138,7 @@ function demoData(status: string): StatusData {
 }
 
 export default function Status() {
+  const router = useRouter();
   const [live, setLive] = useState<StatusData | null>(null);
   const [demo, setDemo] = useState<string | null>(null);
   const [fee, setFee] = useState<number | null>(null);
@@ -173,6 +174,12 @@ export default function Status() {
     await loadStatus();
     setChecking(false);
   }
+
+  // Contract §12B: draft goes to the wizard, active goes to the matches
+  useEffect(() => {
+    if (live?.status === "draft") router.replace("/application");
+    if (live?.status === "active") router.replace("/matches");
+  }, [live, router]);
 
   const data = demo ? demoData(demo) : live;
   const info = data ? infoFor(data.status, fee, supportEmail) : null;
@@ -286,7 +293,7 @@ export default function Status() {
               <ButtonRow>
                 <PrimaryButton
                   title={fee ? `Payer ${money(fee)}` : "Payer"}
-                  onPress={() => console.log("PAY pressed")}
+                  onPress={() => router.push("/payment")}
                 />
               </ButtonRow>
             )}

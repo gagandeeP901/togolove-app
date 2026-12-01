@@ -1,6 +1,9 @@
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
+import { apiRequest, asApiError } from "../api/client";
+import { routeForStatus } from "../auth/routing";
+import { saveToken } from "../auth/session";
 import {
   ButtonRow,
   Card,
@@ -13,6 +16,19 @@ import {
 } from "../components/ui";
 import { light } from "../config/theme";
 
+type AuthResponse = {
+  data: {
+    token: string;
+    user: {
+      id: number;
+      email: string;
+      role: string;
+      status: string;
+      locale: string;
+    };
+  };
+};
+
 export default function Register() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -20,6 +36,9 @@ export default function Register() {
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const mismatch =
     passwordConfirmation.length > 0 && password !== passwordConfirmation;
@@ -30,6 +49,37 @@ export default function Register() {
     password === passwordConfirmation &&
     acceptedTerms &&
     acceptedPrivacy;
+
+  async function onRegister() {
+    setErrors({});
+    setFormError(null);
+    setLoading(true);
+    try {
+      const res = await apiRequest<AuthResponse>("POST", "/auth/register", {
+        email: email.trim(),
+        password,
+        password_confirmation: passwordConfirmation,
+        accepted_terms: acceptedTerms,
+        accepted_privacy: acceptedPrivacy,
+      });
+      await saveToken(res.data.token);
+      router.replace(routeForStatus(res.data.user.status));
+    } catch (err) {
+      const api = asApiError(err);
+      if (api.status === 422 && api.errors) {
+        setErrors({
+          email: api.errors.email?.[0],
+          password: api.errors.password?.[0],
+        });
+      } else if (api.status === 429) {
+        setFormError("Trop de tentatives. Réessayez dans une minute.");
+      } else {
+        setFormError(api.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <Screen>
@@ -50,6 +100,7 @@ export default function Register() {
             placeholder="vous@exemple.com"
             keyboardType="email-address"
             autoCapitalize="none"
+            error={errors.email}
           />
           <Field
             label="Mot de passe"
@@ -57,7 +108,9 @@ export default function Register() {
             onChangeText={setPassword}
             placeholder="••••••••"
             secureTextEntry
+            autoCapitalize="none"
             hint="8 caractères minimum."
+            error={errors.password}
           />
           <Field
             label="Confirmer le mot de passe"
@@ -65,6 +118,7 @@ export default function Register() {
             onChangeText={setPasswordConfirmation}
             placeholder="••••••••"
             secureTextEntry
+            autoCapitalize="none"
             error={
               mismatch ? "Les mots de passe ne correspondent pas." : undefined
             }
@@ -87,11 +141,13 @@ export default function Register() {
           <Text style={styles.link}>Politique de confidentialité</Text>
         </CheckRow>
 
+        {formError && <Text style={styles.formError}>{formError}</Text>}
+
         <ButtonRow>
           <PrimaryButton
-            title="Créer mon compte"
-            disabled={!canSubmit}
-            onPress={() => router.push("/application")}
+            title={loading ? "Création..." : "Créer mon compte"}
+            disabled={!canSubmit || loading}
+            onPress={onRegister}
           />
         </ButtonRow>
 
@@ -108,6 +164,7 @@ export default function Register() {
 
 const styles = StyleSheet.create({
   back: { color: light.pageGold, fontSize: 15 },
+  formError: { color: light.error, fontSize: 13, marginTop: 14 },
   bottom: {
     color: light.textMuted,
     fontSize: 13,

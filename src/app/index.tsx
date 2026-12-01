@@ -1,6 +1,13 @@
 import { useRouter } from "expo-router";
-import { Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
-import { colors, fonts } from "../config/theme";
+import {
+  Image,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { colors } from "../config/theme";
 
 export default function Welcome() {
   const router = useRouter();
@@ -10,14 +17,13 @@ export default function Welcome() {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.top}>
-        <Text style={styles.heart}>♥</Text>
-        <Text style={styles.logo}>TOGOLOVE</Text>
-        <Text style={styles.subLogo}>VIP MATCHMAKING</Text>
+        <Image
+          source={require("../../assets/logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="TOGOLOVE VIP Matchmaking"
+        />
       </View>
-
-      <Text style={styles.slogan}>
-        One Nation. One Connection. A Lifetime of Love.
-      </Text>
 
       <View style={styles.bottom}>
         <Pressable
@@ -47,32 +53,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
     paddingHorizontal: 28,
-    paddingVertical: 56,
-    justifyContent: "space-between",
+    paddingVertical: 40,
   },
-  top: { alignItems: "center", marginTop: 60 },
-  heart: { fontSize: 44, color: colors.gold, marginBottom: 12 },
-  logo: {
-    fontFamily: fonts.serif,
-    fontSize: 40,
-    letterSpacing: 6,
-    color: colors.gold,
-  },
-  subLogo: {
-    fontSize: 13,
-    letterSpacing: 8,
-    color: colors.textMuted,
-    marginTop: 8,
-  },
-  slogan: {
-    fontFamily: fonts.serif,
-    fontSize: 18,
-    fontStyle: "italic",
-    textAlign: "center",
-    color: colors.cream,
-    lineHeight: 28,
-  },
-  bottom: { gap: 14 },
+  top: { flex: 1, alignItems: "center", justifyContent: "center" },
+  logo: { width: "100%", maxWidth: 360, aspectRatio: 1 },
+  bottom: { gap: 14, width: "100%", maxWidth: 480, alignSelf: "center" },
   btnGold: {
     backgroundColor: colors.gold,
     paddingVertical: 16,

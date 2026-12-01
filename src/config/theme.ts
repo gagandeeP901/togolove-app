@@ -34,10 +34,17 @@ export const light = {
   pageLine: "#7B3A50",
 };
 
+// Playfair Display (titles) + Inter (body text).
+// The names below must match what _layout.tsx loads with useFonts().
+// On web, Georgia / system fonts are the fallback until the fonts are ready.
+const withFallback = (name: string, fallback: string) =>
+  Platform.OS === "web" ? `${name}, ${fallback}` : name;
+
 export const fonts = {
-  serif: Platform.select({
-    ios: "Georgia",
-    android: "serif",
-    default: "Georgia, serif",
-  }) as string,
+  serif: withFallback("PlayfairDisplay_400Regular", "Georgia, serif"),
+  serifBold: withFallback("PlayfairDisplay_700Bold", "Georgia, serif"),
+  sans: withFallback("Inter_400Regular", "system-ui, sans-serif"),
+  sansMedium: withFallback("Inter_500Medium", "system-ui, sans-serif"),
+  sansSemiBold: withFallback("Inter_600SemiBold", "system-ui, sans-serif"),
+  sansBold: withFallback("Inter_700Bold", "system-ui, sans-serif"),
 };
