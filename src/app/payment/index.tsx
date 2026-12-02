@@ -2,21 +2,21 @@ import { Link, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { apiRequest, asApiError } from "../../api/client";
 import { routeForStatus } from "../../auth/routing";
 import {
-    ButtonRow,
-    Card,
-    PageTitle,
-    PrimaryButton,
-    Screen,
-    SecondaryButton,
+  ButtonRow,
+  Card,
+  PageTitle,
+  PrimaryButton,
+  Screen,
+  SecondaryButton,
 } from "../../components/ui";
 import { ENV } from "../../config/env";
 import { fonts, light } from "../../config/theme";
@@ -271,8 +271,13 @@ export default function Payment() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
-  label: { color: light.textMuted, fontSize: 13, textAlign: "center" },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
+  label: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 13,
+    textAlign: "center",
+  },
   amount: {
     fontFamily: fonts.serif,
     fontSize: 36,
@@ -288,6 +293,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   text: {
+    fontFamily: fonts.sans,
     color: light.text,
     fontSize: 14,
     lineHeight: 22,
@@ -295,6 +301,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   error: {
+    fontFamily: fonts.sans,
     color: light.error,
     fontSize: 13,
     textAlign: "center",
@@ -309,7 +316,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "center",
   },
-  okTick: { color: light.onGold, fontSize: 28, fontWeight: "800" },
+  okTick: { fontFamily: fonts.sansBold, color: light.onGold, fontSize: 28 },
   failCircle: {
     width: 56,
     height: 56,
@@ -319,14 +326,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "center",
   },
-  failTick: { color: light.white, fontSize: 26, fontWeight: "800" },
+  failTick: { fontFamily: fonts.sansBold, color: light.white, fontSize: 26 },
   demo: {
     marginTop: 22,
     paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: light.border,
   },
-  demoLabel: { color: light.textMuted, fontSize: 12, marginBottom: 8 },
+  demoLabel: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 12,
+    marginBottom: 8,
+  },
   demoChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   demoChip: {
     borderWidth: 1,
@@ -335,5 +347,9 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 14,
   },
-  demoChipText: { color: light.goldDark, fontSize: 12, fontWeight: "600" },
+  demoChipText: {
+    fontFamily: fonts.sansSemiBold,
+    color: light.goldDark,
+    fontSize: 12,
+  },
 });

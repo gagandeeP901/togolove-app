@@ -2,22 +2,22 @@ import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import * as ScreenCapture from "expo-screen-capture";
 import { useCallback, useEffect, useState } from "react";
 import {
-    Image,
-    Linking,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 import { apiRequest, asApiError } from "../../api/client";
 import {
-    ButtonRow,
-    Card,
-    PageTitle,
-    PrimaryButton,
-    Screen,
-    SecondaryButton,
+  ButtonRow,
+  Card,
+  PageTitle,
+  PrimaryButton,
+  Screen,
+  SecondaryButton,
 } from "../../components/ui";
 import { fonts, light } from "../../config/theme";
 import type { Match } from "../../types/matches";
@@ -276,8 +276,9 @@ export default function MatchDetail() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
   muted: {
+    fontFamily: fonts.sans,
     color: light.textMuted,
     fontSize: 14,
     textAlign: "center",
@@ -296,11 +297,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 12,
   },
-  infoKey: { color: light.textMuted, fontSize: 13 },
+  infoKey: { fontFamily: fonts.sans, color: light.textMuted, fontSize: 13 },
   infoVal: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 14,
-    fontWeight: "600",
     flexShrink: 1,
     textAlign: "right",
   },
@@ -311,19 +312,29 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   noteLabel: {
+    fontFamily: fonts.sansBold,
     color: light.goldDark,
     fontSize: 12,
-    fontWeight: "700",
     marginBottom: 4,
   },
-  noteText: { color: light.text, fontSize: 14, lineHeight: 21 },
+  noteText: {
+    fontFamily: fonts.sans,
+    color: light.text,
+    fontSize: 14,
+    lineHeight: 21,
+  },
   deadline: {
+    fontFamily: fonts.sansSemiBold,
     color: light.goldDark,
     fontSize: 12,
-    fontWeight: "600",
     marginTop: 14,
   },
-  error: { color: light.error, fontSize: 13, marginTop: 14 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 13,
+    marginTop: 14,
+  },
   confirmBox: {
     backgroundColor: light.background,
     borderRadius: 12,
@@ -331,6 +342,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   confirmText: {
+    fontFamily: fonts.sans,
     color: light.text,
     fontSize: 14,
     lineHeight: 21,
@@ -353,9 +365,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  pillText: { color: light.white, fontSize: 10, fontWeight: "600" },
-  link: { color: light.goldDark, fontSize: 14, fontWeight: "700" },
+  pillText: {
+    fontFamily: fonts.sansSemiBold,
+    color: light.white,
+    fontSize: 10,
+  },
+  link: { fontFamily: fonts.sansBold, color: light.goldDark, fontSize: 14 },
   privacy: {
+    fontFamily: fonts.sans,
     color: light.textMuted,
     fontSize: 12,
     textAlign: "center",

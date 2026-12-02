@@ -1,6 +1,6 @@
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { Image, Linking, StyleSheet, Text, View } from "react-native";
 import { apiRequest, asApiError } from "../api/client";
 import { routeForStatus } from "../auth/routing";
 import { saveToken } from "../auth/session";
@@ -14,7 +14,10 @@ import {
   PrimaryButton,
   Screen,
 } from "../components/ui";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
+
+// Pages of the TOGOLOVE website (made by the other developer)
+const SITE = "https://togolove-cahr.vercel.app";
 
 type AuthResponse = {
   data: {
@@ -87,6 +90,15 @@ export default function Register() {
         ← Accueil
       </Link>
 
+      <View style={styles.logoWrap}>
+        <Image
+          source={require("../../assets/logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="TOGOLOVE VIP Matchmaking"
+        />
+      </View>
+
       <PageTitle subtitle="Réservé aux Togolais : femmes dès 23 ans, hommes dès 26 ans">
         Créer un compte
       </PageTitle>
@@ -130,7 +142,12 @@ export default function Register() {
           onToggle={() => setAcceptedTerms(!acceptedTerms)}
         >
           J’accepte les{" "}
-          <Text style={styles.link}>Conditions d’utilisation</Text>
+          <Text
+            style={styles.link}
+            onPress={() => Linking.openURL(`${SITE}/conditions`)}
+          >
+            Conditions d’utilisation
+          </Text>
         </CheckRow>
 
         <CheckRow
@@ -138,7 +155,12 @@ export default function Register() {
           onToggle={() => setAcceptedPrivacy(!acceptedPrivacy)}
         >
           J’accepte la{" "}
-          <Text style={styles.link}>Politique de confidentialité</Text>
+          <Text
+            style={styles.link}
+            onPress={() => Linking.openURL(`${SITE}/confidentialite`)}
+          >
+            Politique de confidentialité
+          </Text>
         </CheckRow>
 
         {formError && <Text style={styles.formError}>{formError}</Text>}
@@ -163,13 +185,21 @@ export default function Register() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
-  formError: { color: light.error, fontSize: 13, marginTop: 14 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
+  logoWrap: { alignItems: "center", marginTop: 8 },
+  logo: { width: 150, height: 150 },
+  formError: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 13,
+    marginTop: 14,
+  },
   bottom: {
+    fontFamily: fonts.sans,
     color: light.textMuted,
     fontSize: 13,
     textAlign: "center",
     marginTop: 20,
   },
-  link: { color: light.goldDark, fontWeight: "700" },
+  link: { fontFamily: fonts.sansBold, color: light.goldDark },
 });

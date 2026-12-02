@@ -12,7 +12,7 @@ import {
 import { asApiError } from "../api/client";
 import { bootstrap } from "../auth/bootstrap";
 import TikTokButton from "../components/TikTokButton";
-import { colors } from "../config/theme";
+import { colors, fonts } from "../config/theme";
 
 // The check runs only once per app launch.
 // Coming back to this screen later (← Accueil) never redirects again.
@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
   spinner: { marginTop: 24 },
   offline: { alignItems: "center", marginTop: 20, gap: 18, maxWidth: 420 },
   offlineText: {
+    fontFamily: fonts.sans,
     color: colors.cream,
     fontSize: 15,
     lineHeight: 23,
@@ -144,7 +145,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  btnGoldText: { color: colors.background, fontSize: 16, fontWeight: "700" },
+  btnGoldText: {
+    fontFamily: fonts.sansBold,
+    color: colors.background,
+    fontSize: 16,
+  },
   btnOutline: {
     borderWidth: 1.5,
     borderColor: colors.gold,
@@ -152,8 +157,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
   },
-  btnOutlineText: { color: colors.gold, fontSize: 16, fontWeight: "600" },
+  btnOutlineText: {
+    fontFamily: fonts.sansSemiBold,
+    color: colors.gold,
+    fontSize: 16,
+  },
   note: {
+    fontFamily: fonts.sans,
     color: colors.textMuted,
     fontSize: 12,
     textAlign: "center",

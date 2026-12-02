@@ -1,6 +1,6 @@
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { apiRequest, asApiError } from "../api/client";
 import { routeForStatus } from "../auth/routing";
 import { saveToken } from "../auth/session";
@@ -14,7 +14,7 @@ import {
   Screen,
 } from "../components/ui";
 import { ENV } from "../config/env";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
 
 type AuthResponse = {
   data: {
@@ -78,6 +78,15 @@ export default function Login() {
       <Link href="/" replace style={styles.back}>
         ← Accueil
       </Link>
+
+      <View style={styles.logoWrap}>
+        <Image
+          source={require("../../assets/logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="TOGOLOVE VIP Matchmaking"
+        />
+      </View>
 
       <PageTitle subtitle="Heureux de vous revoir">Connexion</PageTitle>
 
@@ -146,22 +155,40 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
+  logoWrap: { alignItems: "center", marginTop: 8 },
+  logo: { width: 150, height: 150 },
   forgot: {
+    fontFamily: fonts.sansSemiBold,
     alignSelf: "flex-end",
     color: light.goldDark,
     fontSize: 13,
     marginTop: 12,
   },
-  formError: { color: light.error, fontSize: 13, marginTop: 14 },
+  formError: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 13,
+    marginTop: 14,
+  },
   bottom: {
+    fontFamily: fonts.sans,
     color: light.textMuted,
     fontSize: 13,
     textAlign: "center",
     marginTop: 20,
   },
-  link: { color: light.goldDark, fontWeight: "700" },
+  link: { fontFamily: fonts.sansBold, color: light.goldDark },
   demo: { marginTop: 20, gap: 4 },
-  demoTitle: { color: light.pageGold, fontSize: 12, fontWeight: "700" },
-  demoText: { color: light.pageMuted, fontSize: 11, lineHeight: 16 },
+  demoTitle: {
+    fontFamily: fonts.sansBold,
+    color: light.pageGold,
+    fontSize: 12,
+  },
+  demoText: {
+    fontFamily: fonts.sans,
+    color: light.pageMuted,
+    fontSize: 11,
+    lineHeight: 16,
+  },
 });
