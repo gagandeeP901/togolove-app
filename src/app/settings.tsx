@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { apiRequest } from "../api/client";
 import { clearToken } from "../auth/session";
@@ -15,8 +15,11 @@ const LEGAL = [
   { label: "Politique de remboursement", url: `${SITE}/remboursement` },
 ];
 
+type ConfigResponse = { data: { support_email: string } };
+
 function RowItem(props: {
   label: string;
+  sub?: string;
   onPress: () => void;
   danger?: boolean;
   last?: boolean;
@@ -28,9 +31,12 @@ function RowItem(props: {
       onPress={props.onPress}
       style={[styles.row, props.last && styles.rowLast]}
     >
-      <Text style={[styles.rowText, props.danger && styles.rowDanger]}>
-        {props.label}
-      </Text>
+      <View style={styles.rowLeft}>
+        <Text style={[styles.rowText, props.danger && styles.rowDanger]}>
+          {props.label}
+        </Text>
+        {props.sub ? <Text style={styles.rowSub}>{props.sub}</Text> : null}
+      </View>
       <Text style={styles.chevron}>{props.right ?? "›"}</Text>
     </Pressable>
   );
@@ -39,7 +45,15 @@ function RowItem(props: {
 export default function Settings() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [supportEmail, setSupportEmail] = useState<string | null>(null);
   const version = Constants.expoConfig?.version ?? "1.0.0";
+
+  // Support e-mail comes from GET /config (contract rule 11)
+  useEffect(() => {
+    apiRequest<ConfigResponse>("GET", "/config")
+      .then((res) => setSupportEmail(res.data.support_email))
+      .catch(() => {});
+  }, []);
 
   function goBack() {
     if (router.canGoBack()) router.back();
@@ -82,9 +96,17 @@ export default function Settings() {
         <Text style={styles.section}>Assistance</Text>
         <RowItem
           label="Signaler un problème"
-          last
+          last={!supportEmail}
           onPress={() => router.push("/report")}
         />
+        {supportEmail ? (
+          <RowItem
+            label="Écrire au support"
+            sub={supportEmail}
+            last
+            onPress={() => Linking.openURL(`mailto:${supportEmail}`)}
+          />
+        ) : null}
       </Card>
 
       <Card>
@@ -92,8 +114,13 @@ export default function Settings() {
         <RowItem
           label={busy ? "Déconnexion..." : "Se déconnecter"}
           right=""
-          last
           onPress={logout}
+        />
+        <RowItem
+          label="Supprimer mon compte"
+          danger
+          last
+          onPress={() => router.push("/delete-account")}
         />
       </Card>
 
@@ -119,13 +146,17 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomWidth: 1,
     borderBottomColor: light.border,
+    paddingVertical: 6,
+    gap: 10,
   },
   rowLast: { borderBottomWidth: 0 },
-  rowText: {
+  rowLeft: { flexShrink: 1 },
+  rowText: { fontFamily: fonts.sans, fontSize: 15, color: light.text },
+  rowSub: {
     fontFamily: fonts.sans,
-    fontSize: 15,
-    color: light.text,
-    flexShrink: 1,
+    fontSize: 12,
+    color: light.textMuted,
+    marginTop: 2,
   },
   rowDanger: { fontFamily: fonts.sansSemiBold, color: "#B3261E" },
   chevron: { fontFamily: fonts.sans, fontSize: 20, color: light.textMuted },

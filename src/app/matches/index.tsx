@@ -1,13 +1,14 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Link, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { apiRequest, asApiError } from "../../api/client";
 import {
-    ButtonRow,
-    Card,
-    PageTitle,
-    Screen,
-    SecondaryButton,
+  ButtonRow,
+  Card,
+  PageTitle,
+  Screen,
+  SecondaryButton,
 } from "../../components/ui";
 import { fonts, light } from "../../config/theme";
 import type { Match } from "../../types/matches";
@@ -44,9 +45,20 @@ export default function Matches() {
 
   return (
     <Screen>
-      <Link href="/" replace style={styles.back}>
-        ← Accueil
-      </Link>
+      <View style={styles.topRow}>
+        <Link href="/" replace style={styles.back}>
+          ← Accueil
+        </Link>
+        <Pressable
+          style={styles.settingsBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Réglages"
+          onPress={() => router.push("/settings")}
+        >
+          <Ionicons name="settings-outline" size={18} color={light.pageGold} />
+          <Text style={styles.back}>Réglages</Text>
+        </Pressable>
+      </View>
 
       <PageTitle subtitle="Les propositions de l’équipe TOGOLOVE">
         Mes mises en relation
@@ -153,6 +165,12 @@ export default function Matches() {
 }
 
 const styles = StyleSheet.create({
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  settingsBtn: { flexDirection: "row", alignItems: "center", gap: 6 },
   back: { color: light.pageGold, fontSize: 15 },
   muted: {
     color: light.textMuted,
