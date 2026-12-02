@@ -20,9 +20,12 @@ const KNOWN = [
 
 type PaymentOutcome = "pending" | "paid" | "failed" | "cancelled";
 
+const TOKEN_PREFIX = "mock-token-";
+
 let mockEmail = "demo@togolove.com";
 let mockStatus = "draft";
 let mockPaymentOutcome: PaymentOutcome = "pending";
+let restored = false;
 
 // DEMO ONLY: simulates the payment provider webhook on the server.
 // The real app never does this: only the backend decides.
@@ -37,9 +40,18 @@ function statusFromEmail(email: string) {
   return KNOWN.includes(name) ? name : "draft";
 }
 
+// When the app is reopened, the mock "server" forgets everything.
+// The saved token contains the e-mail, so we can rebuild the demo account.
+function restoreFromToken(token?: string | null) {
+  if (restored || !token || !token.startsWith(TOKEN_PREFIX)) return;
+  restored = true;
+  mockEmail = token.slice(TOKEN_PREFIX.length);
+  mockStatus = statusFromEmail(mockEmail);
+}
+
 function authPayload() {
   return {
-    token: `mock-token-${mockEmail}`,
+    token: `${TOKEN_PREFIX}${mockEmail}`,
     user: {
       id: 12,
       email: mockEmail,
@@ -59,7 +71,14 @@ function apiError(
   return { status, code, message, ...(errors ? { errors } : {}) };
 }
 
-export function getMock(method: string, path: string, body?: unknown) {
+export function getMock(
+  method: string,
+  path: string,
+  body?: unknown,
+  token?: string | null,
+) {
+  restoreFromToken(token);
+
   const b = (body ?? {}) as Record<string, unknown>;
   const key = `${method} ${path}`;
 
@@ -100,6 +119,7 @@ export function getMock(method: string, path: string, body?: unknown) {
           email: ["Cette adresse e-mail est déjà utilisée."],
         });
       }
+      restored = true;
       mockEmail = email;
       mockStatus = "draft";
       return { data: authPayload() };
@@ -113,6 +133,7 @@ export function getMock(method: string, path: string, body?: unknown) {
       if (password === "wrongpass") {
         throw apiError(401, "unauthenticated", "Identifiants incorrects.");
       }
+      restored = true;
       mockEmail = email;
       mockStatus = statusFromEmail(email);
       return { data: authPayload() };
@@ -160,6 +181,24 @@ export function getMock(method: string, path: string, body?: unknown) {
         },
       };
     }
+
+    // Contract §9: account endpoints
+    case "PUT /me/locale":
+      return { data: { locale: String(b.locale ?? "fr") } };
+
+    case "POST /me/delete-request": {
+      // demo: the password "wrongpass" is rejected
+      if (String(b.password ?? "") === "wrongpass") {
+        throw apiError(422, "validation_error", "Données invalides.", {
+          password: ["Mot de passe incorrect."],
+        });
+      }
+      return { data: { message: "deletion_requested" } };
+    }
+
+    // Contract §11: "Report a problem"
+    case "POST /support/report":
+      return { data: { id: 4, status: "open" } };
 
     default:
       throw new Error(`No mock yet for ${key}`);

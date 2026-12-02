@@ -1,0 +1,70 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { Linking, Pressable, StyleSheet, Text } from "react-native";
+import { apiRequest } from "../api/client";
+import { colors, light } from "../config/theme";
+
+type ConfigResponse = { data: { tiktok_page_url: string } };
+
+// The TikTok page URL comes from GET /config (contract: tiktok_page_url)
+let cachedUrl: string | null = null;
+
+async function loadTikTokUrl() {
+  if (cachedUrl) return cachedUrl;
+  const res = await apiRequest<ConfigResponse>("GET", "/config");
+  cachedUrl = res.data.tiktok_page_url;
+  return cachedUrl;
+}
+
+export default function TikTokButton(props: {
+  variant?: "dark" | "light";
+  title?: string;
+}) {
+  const [url, setUrl] = useState<string | null>(cachedUrl);
+
+  useEffect(() => {
+    loadTikTokUrl()
+      .then(setUrl)
+      .catch(() => {});
+  }, []);
+
+  // No URL from the API = no button (never a dead button)
+  if (!url) return null;
+
+  const dark = props.variant === "dark";
+  const title = props.title ?? "Suivre TOGOLOVE sur TikTok";
+  const color = dark ? colors.gold : light.text;
+
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={title}
+      style={[styles.btn, dark ? styles.btnDark : styles.btnLight]}
+      onPress={() => Linking.openURL(url)}
+    >
+      <Ionicons name="logo-tiktok" size={18} color={color} />
+      <Text style={[styles.text, { color }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  btn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  btnDark: {
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+  },
+  btnLight: {
+    backgroundColor: light.goldSoft,
+    alignSelf: "flex-start",
+  },
+  text: { fontSize: 14, fontWeight: "600" },
+});

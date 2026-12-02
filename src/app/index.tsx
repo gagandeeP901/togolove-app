@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Pressable,
   StatusBar,
@@ -7,10 +9,76 @@ import {
   Text,
   View,
 } from "react-native";
+import { asApiError } from "../api/client";
+import { bootstrap } from "../auth/bootstrap";
+import TikTokButton from "../components/TikTokButton";
 import { colors } from "../config/theme";
+
+// The check runs only once per app launch.
+// Coming back to this screen later (← Accueil) never redirects again.
+let gateDone = false;
+
+type Phase = "checking" | "offline" | "ready";
 
 export default function Welcome() {
   const router = useRouter();
+  const [phase, setPhase] = useState<Phase>(gateDone ? "ready" : "checking");
+
+  async function run() {
+    setPhase("checking");
+    try {
+      const result = await bootstrap();
+      gateDone = true;
+      if (result.kind === "update") router.replace("/update-required");
+      else if (result.kind === "route") router.replace(result.href);
+      else setPhase("ready");
+    } catch (err) {
+      // 401: the API client already cleared the token and opened Login
+      if (asApiError(err).status === 401) {
+        gateDone = true;
+        return;
+      }
+      setPhase("offline");
+    }
+  }
+
+  useEffect(() => {
+    if (!gateDone) run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Splash while checking, or retry screen if we cannot reach the server
+  if (phase !== "ready") {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="light-content" />
+        <View style={styles.center}>
+          <Image
+            source={require("../../assets/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="TOGOLOVE VIP Matchmaking"
+          />
+
+          {phase === "checking" && (
+            <ActivityIndicator color={colors.gold} style={styles.spinner} />
+          )}
+
+          {phase === "offline" && (
+            <View style={styles.offline}>
+              <Text style={styles.offlineText}>
+                Impossible de se connecter. Vérifiez votre connexion internet et
+                réessayez.
+              </Text>
+              <Pressable style={styles.btnGold} onPress={run}>
+                <Text style={styles.btnGoldText}>Réessayer</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -40,6 +108,8 @@ export default function Welcome() {
           <Text style={styles.btnOutlineText}>Connexion</Text>
         </Pressable>
 
+        <TikTokButton variant="dark" />
+
         <Text style={styles.note}>
           Service privé · Réservé aux Togolais (femmes 23+, hommes 26+)
         </Text>
@@ -55,12 +125,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     paddingVertical: 40,
   },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  spinner: { marginTop: 24 },
+  offline: { alignItems: "center", marginTop: 20, gap: 18, maxWidth: 420 },
+  offlineText: {
+    color: colors.cream,
+    fontSize: 15,
+    lineHeight: 23,
+    textAlign: "center",
+  },
   top: { flex: 1, alignItems: "center", justifyContent: "center" },
   logo: { width: "100%", maxWidth: 360, aspectRatio: 1 },
   bottom: { gap: 14, width: "100%", maxWidth: 480, alignSelf: "center" },
   btnGold: {
     backgroundColor: colors.gold,
     paddingVertical: 16,
+    paddingHorizontal: 36,
     borderRadius: 14,
     alignItems: "center",
   },

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -169,17 +170,17 @@ export default function Status() {
       .catch(() => {});
   }, []);
 
-  async function onCheckPayment() {
-    setChecking(true);
-    await loadStatus();
-    setChecking(false);
-  }
-
   // Contract §12B: draft goes to the wizard, active goes to the matches
   useEffect(() => {
     if (live?.status === "draft") router.replace("/application");
     if (live?.status === "active") router.replace("/matches");
   }, [live, router]);
+
+  async function onCheckPayment() {
+    setChecking(true);
+    await loadStatus();
+    setChecking(false);
+  }
 
   const data = demo ? demoData(demo) : live;
   const info = data ? infoFor(data.status, fee, supportEmail) : null;
@@ -187,9 +188,25 @@ export default function Status() {
 
   return (
     <Screen>
-      <Link href="/" replace style={styles.back}>
-        ← Accueil
-      </Link>
+      <View style={styles.topBar}>
+        <Link href="/" replace style={styles.back}>
+          ← Accueil
+        </Link>
+        <Link href="/settings" asChild>
+          <Pressable
+            style={styles.settingsBtn}
+            accessibilityRole="link"
+            accessibilityLabel="Réglages"
+          >
+            <Ionicons
+              name="settings-outline"
+              size={18}
+              color={light.pageGold}
+            />
+            <Text style={styles.back}>Réglages</Text>
+          </Pressable>
+        </Link>
+      </View>
 
       <PageTitle>Votre candidature</PageTitle>
 
@@ -314,10 +331,21 @@ export default function Status() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  settingsBtn: { flexDirection: "row", alignItems: "center", gap: 6 },
 
   demo: { marginTop: 4 },
-  demoLabel: { color: light.pageMuted, fontSize: 12, marginBottom: 8 },
+  demoLabel: {
+    fontFamily: fonts.sans,
+    color: light.pageMuted,
+    fontSize: 12,
+    marginBottom: 8,
+  },
   demoChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   demoChip: {
     borderWidth: 1,
@@ -327,10 +355,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   demoChipOn: { backgroundColor: light.pageGold },
-  demoChipText: { color: light.pageGold, fontSize: 12 },
-  demoChipTextOn: { color: light.onGold, fontWeight: "700" },
+  demoChipText: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 12 },
+  demoChipTextOn: { fontFamily: fonts.sansBold, color: light.onGold },
 
-  muted: { color: light.textMuted, textAlign: "center" },
+  muted: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    textAlign: "center",
+  },
   statusTitle: {
     fontFamily: fonts.serif,
     fontSize: 22,
@@ -338,6 +370,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   sub: {
+    fontFamily: fonts.sans,
     color: light.text,
     fontSize: 14,
     lineHeight: 22,
@@ -354,12 +387,17 @@ const styles = StyleSheet.create({
     marginTop: 18,
   },
   reasonLabel: {
+    fontFamily: fonts.sansBold,
     color: light.error,
     fontSize: 12,
-    fontWeight: "700",
     marginBottom: 4,
   },
-  reasonText: { color: light.text, fontSize: 14, lineHeight: 20 },
+  reasonText: {
+    fontFamily: fonts.sans,
+    color: light.text,
+    fontSize: 14,
+    lineHeight: 20,
+  },
 
   timeline: { marginTop: 26, paddingHorizontal: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 16 },
@@ -376,10 +414,14 @@ const styles = StyleSheet.create({
   circleDone: { backgroundColor: light.gold, borderColor: light.gold },
   circleCurrent: { borderColor: light.gold },
   circleFailed: { backgroundColor: light.error, borderColor: light.error },
-  circleText: { color: light.goldDark, fontWeight: "800", fontSize: 15 },
+  circleText: {
+    fontFamily: fonts.sansBold,
+    color: light.goldDark,
+    fontSize: 15,
+  },
   circleTextDone: { color: light.onGold },
   circleTextFailed: { color: light.white },
-  label: { color: light.text, fontSize: 15 },
+  label: { fontFamily: fonts.sans, color: light.text, fontSize: 15 },
   labelOff: { color: light.textMuted },
   line: {
     width: 2,

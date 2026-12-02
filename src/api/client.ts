@@ -22,11 +22,11 @@ export async function apiRequest<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  if (ENV.USE_MOCKS) {
-    return getMock(method, path, body) as T;
-  }
-
   const token = await getToken();
+
+  if (ENV.USE_MOCKS) {
+    return getMock(method, path, body, token) as T;
+  }
 
   let response: Response;
   try {

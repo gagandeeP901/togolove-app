@@ -1,10 +1,11 @@
 import { Link, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import { Image, Linking, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { apiRequest } from "../api/client";
 import DateField from "../components/DateField";
 import PhotoStep from "../components/PhotoStep";
 import SelectField from "../components/SelectField";
+import TikTokButton from "../components/TikTokButton";
 import type { Option } from "../components/ui";
 import {
   ButtonRow,
@@ -65,7 +66,6 @@ const CHILDREN: Option<"none" | "yes" | "no">[] = [
 ];
 
 type SubmitResponse = { data: { status: string; submitted_at: string } };
-type ConfigResponse = { data: { tiktok_page_url: string } };
 
 function labelOf<T extends string>(opts: Option<T>[], v: T | null) {
   return opts.find((o) => o.value === v)?.label ?? "-";
@@ -134,13 +134,6 @@ export default function Application() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [tiktokUrl, setTiktokUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiRequest<ConfigResponse>("GET", "/config")
-      .then((res) => setTiktokUrl(res.data.tiktok_page_url))
-      .catch(() => {});
-  }, []);
 
   function clearError(key: string) {
     setErrors((prev) => {
@@ -417,24 +410,9 @@ export default function Application() {
                 autoCapitalize="none"
                 placeholder="@kofi_m"
                 error={errors.tiktok_username}
-                hint={
-                  <>
-                    Vous devez suivre la page officielle TOGOLOVE sur TikTok.
-                    Notre équipe le vérifiera manuellement.
-                    {tiktokUrl ? (
-                      <>
-                        {"\n"}
-                        <Text
-                          style={styles.link}
-                          onPress={() => Linking.openURL(tiktokUrl)}
-                        >
-                          Ouvrir la page TikTok TOGOLOVE
-                        </Text>
-                      </>
-                    ) : null}
-                  </>
-                }
+                hint="Vous devez suivre la page officielle TOGOLOVE sur TikTok. Notre équipe le vérifiera manuellement."
               />
+              <TikTokButton variant="light" />
             </Grid>
 
             {Object.keys(errors).length > 0 && (
@@ -509,11 +487,6 @@ const styles = StyleSheet.create({
   back: { color: light.pageGold, fontSize: 15 },
   heading: { fontFamily: fonts.serif, fontSize: 22, color: light.text },
   sub: { color: light.textMuted, fontSize: 13, marginTop: 6, lineHeight: 19 },
-  link: {
-    color: light.goldDark,
-    fontWeight: "700",
-    textDecorationLine: "underline",
-  },
   spacer: { flex: 1 },
   continueWrap: { alignItems: "flex-end", marginTop: 24 },
   summaryError: { color: light.error, fontSize: 12, marginTop: 14 },
