@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { clearToken, getToken } from "../auth/session";
 import { ENV } from "../config/env";
+import { getLocale } from "../i18n";
 import { getMock } from "../mocks";
 
 const BASE_PATH = "/api/v1";
@@ -35,7 +36,8 @@ export async function apiRequest<T>(
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "Accept-Language": "fr",
+        // Contract rule 8: the API answers in the language the user chose
+        "Accept-Language": getLocale(),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,

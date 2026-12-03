@@ -10,8 +10,10 @@ import {
 } from "@expo-google-fonts/playfair-display";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import { useEffect } from "react";
 import { View } from "react-native";
 import { colors } from "../config/theme";
+import { loadLocale } from "../i18n";
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -23,7 +25,12 @@ export default function RootLayout() {
     Inter_700Bold,
   });
 
-  // Fonts load hone tak burgundy khali screen dikhao
+  // Restore the language the user chose last time (French if none)
+  useEffect(() => {
+    loadLocale();
+  }, []);
+
+  // Wait for the fonts (or an error) so text never flashes in the wrong font.
   if (!loaded && !error) {
     return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   }
