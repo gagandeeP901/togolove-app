@@ -15,6 +15,7 @@ import {
   Screen,
 } from "../components/ui";
 import { fonts, light } from "../config/theme";
+import { useT } from "../i18n";
 
 // Pages of the TOGOLOVE website (made by the other developer)
 const SITE = "https://togolove-cahr.vercel.app";
@@ -34,6 +35,7 @@ type AuthResponse = {
 
 export default function Register() {
   const router = useRouter();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -75,7 +77,7 @@ export default function Register() {
           password: api.errors.password?.[0],
         });
       } else if (api.status === 429) {
-        setFormError("Trop de tentatives. Réessayez dans une minute.");
+        setFormError(t("login.tooMany"));
       } else {
         setFormError(api.message);
       }
@@ -87,7 +89,7 @@ export default function Register() {
   return (
     <Screen>
       <Link href="/" replace style={styles.back}>
-        ← Accueil
+        {t("common.home")}
       </Link>
 
       <View style={styles.logoWrap}>
@@ -99,41 +101,39 @@ export default function Register() {
         />
       </View>
 
-      <PageTitle subtitle="Réservé aux Togolais : femmes dès 23 ans, hommes dès 26 ans">
-        Créer un compte
+      <PageTitle subtitle={t("register.subtitle")}>
+        {t("register.title")}
       </PageTitle>
 
       <Card>
         <Grid>
           <Field
-            label="E-mail"
+            label={t("login.email")}
             value={email}
             onChangeText={setEmail}
-            placeholder="vous@exemple.com"
+            placeholder={t("login.emailPlaceholder")}
             keyboardType="email-address"
             autoCapitalize="none"
             error={errors.email}
           />
           <Field
-            label="Mot de passe"
+            label={t("login.password")}
             value={password}
             onChangeText={setPassword}
             placeholder="••••••••"
             secureTextEntry
             autoCapitalize="none"
-            hint="8 caractères minimum."
+            hint={t("register.passwordHint")}
             error={errors.password}
           />
           <Field
-            label="Confirmer le mot de passe"
+            label={t("register.confirm")}
             value={passwordConfirmation}
             onChangeText={setPasswordConfirmation}
             placeholder="••••••••"
             secureTextEntry
             autoCapitalize="none"
-            error={
-              mismatch ? "Les mots de passe ne correspondent pas." : undefined
-            }
+            error={mismatch ? t("register.mismatch") : undefined}
           />
         </Grid>
 
@@ -141,12 +141,12 @@ export default function Register() {
           checked={acceptedTerms}
           onToggle={() => setAcceptedTerms(!acceptedTerms)}
         >
-          J’accepte les{" "}
+          {t("register.acceptThe")}{" "}
           <Text
             style={styles.link}
             onPress={() => Linking.openURL(`${SITE}/conditions`)}
           >
-            Conditions d’utilisation
+            {t("settings.terms")}
           </Text>
         </CheckRow>
 
@@ -154,12 +154,12 @@ export default function Register() {
           checked={acceptedPrivacy}
           onToggle={() => setAcceptedPrivacy(!acceptedPrivacy)}
         >
-          J’accepte la{" "}
+          {t("register.acceptThePrivacy")}{" "}
           <Text
             style={styles.link}
             onPress={() => Linking.openURL(`${SITE}/confidentialite`)}
           >
-            Politique de confidentialité
+            {t("settings.privacy")}
           </Text>
         </CheckRow>
 
@@ -167,16 +167,16 @@ export default function Register() {
 
         <ButtonRow>
           <PrimaryButton
-            title={loading ? "Création..." : "Créer mon compte"}
+            title={loading ? t("register.submitting") : t("register.submit")}
             disabled={!canSubmit || loading}
             onPress={onRegister}
           />
         </ButtonRow>
 
         <Text style={styles.bottom}>
-          Déjà un compte ?{" "}
+          {t("register.haveAccount")}{" "}
           <Link href="/login" style={styles.link}>
-            Connexion
+            {t("login.title")}
           </Link>
         </Text>
       </Card>

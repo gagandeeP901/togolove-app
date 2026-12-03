@@ -12,10 +12,10 @@ import {
 } from "react-native";
 import { asApiError } from "../api/client";
 import { bootstrap } from "../auth/bootstrap";
+import LanguageSwitch from "../components/LanguageSwitch";
 import TikTokButton from "../components/TikTokButton";
 import { colors, fonts } from "../config/theme";
-import type { Locale } from "../i18n";
-import { setLocale, useLocale, useT } from "../i18n";
+import { useT } from "../i18n";
 
 // The check runs only once per app launch.
 // Coming back to this screen later (← Home) never redirects again.
@@ -23,12 +23,9 @@ let gateDone = false;
 
 type Phase = "checking" | "offline" | "ready";
 
-const LANGS: Locale[] = ["fr", "en"];
-
 export default function Welcome() {
   const router = useRouter();
   const t = useT();
-  const locale = useLocale();
   const { width, height } = useWindowDimensions();
   const [phase, setPhase] = useState<Phase>(gateDone ? "ready" : "checking");
 
@@ -93,25 +90,7 @@ export default function Welcome() {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
 
-      <View style={styles.langRow}>
-        {LANGS.map((l) => {
-          const on = locale === l;
-          return (
-            <Pressable
-              key={l}
-              accessibilityRole="button"
-              accessibilityLabel={l === "fr" ? "Français" : "English"}
-              accessibilityState={{ selected: on }}
-              onPress={() => setLocale(l)}
-              style={[styles.langBtn, on && styles.langBtnOn]}
-            >
-              <Text style={[styles.langText, on && styles.langTextOn]}>
-                {l.toUpperCase()}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <LanguageSwitch />
 
       <View style={styles.top}>
         <Image
@@ -162,21 +141,6 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     textAlign: "center",
   },
-  langRow: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
-  langBtn: {
-    borderWidth: 1,
-    borderColor: colors.gold,
-    borderRadius: 14,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-  },
-  langBtnOn: { backgroundColor: colors.gold },
-  langText: {
-    fontFamily: fonts.sansSemiBold,
-    color: colors.gold,
-    fontSize: 12,
-  },
-  langTextOn: { color: colors.background },
   top: { flex: 1, alignItems: "center", justifyContent: "center" },
   bottom: { gap: 14, width: "100%", maxWidth: 480, alignSelf: "center" },
   btnGold: {

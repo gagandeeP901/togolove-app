@@ -15,6 +15,7 @@ import {
 } from "../components/ui";
 import { ENV } from "../config/env";
 import { fonts, light } from "../config/theme";
+import { useT } from "../i18n";
 
 type AuthResponse = {
   data: {
@@ -31,6 +32,7 @@ type AuthResponse = {
 
 export default function Login() {
   const router = useRouter();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -40,8 +42,8 @@ export default function Login() {
   async function onLogin() {
     const e: Record<string, string> = {};
     if (!email.trim() || !email.includes("@"))
-      e.email = "Entrez une adresse e-mail valide.";
-    if (!password) e.password = "Entrez votre mot de passe.";
+      e.email = t("login.invalidEmail");
+    if (!password) e.password = t("login.enterPassword");
     setErrors(e);
     setFormError(null);
     if (Object.keys(e).length > 0) return;
@@ -57,9 +59,9 @@ export default function Login() {
     } catch (err) {
       const api = asApiError(err);
       if (api.status === 401) {
-        setFormError("E-mail ou mot de passe incorrect.");
+        setFormError(t("login.badCredentials"));
       } else if (api.status === 429) {
-        setFormError("Trop de tentatives. Réessayez dans une minute.");
+        setFormError(t("login.tooMany"));
       } else if (api.status === 422 && api.errors) {
         setErrors({
           email: api.errors.email?.[0],
@@ -76,7 +78,7 @@ export default function Login() {
   return (
     <Screen>
       <Link href="/" replace style={styles.back}>
-        ← Accueil
+        {t("common.home")}
       </Link>
 
       <View style={styles.logoWrap}>
@@ -88,21 +90,21 @@ export default function Login() {
         />
       </View>
 
-      <PageTitle subtitle="Heureux de vous revoir">Connexion</PageTitle>
+      <PageTitle subtitle={t("login.subtitle")}>{t("login.title")}</PageTitle>
 
       <Card>
         <Grid>
           <Field
-            label="E-mail"
+            label={t("login.email")}
             value={email}
             onChangeText={setEmail}
-            placeholder="vous@exemple.com"
+            placeholder={t("login.emailPlaceholder")}
             keyboardType="email-address"
             autoCapitalize="none"
             error={errors.email}
           />
           <Field
-            label="Mot de passe"
+            label={t("login.password")}
             value={password}
             onChangeText={setPassword}
             placeholder="••••••••"
@@ -113,41 +115,37 @@ export default function Login() {
         </Grid>
 
         <Link href="/forgot-password" style={styles.forgot}>
-          Mot de passe oublié ?
+          {t("login.forgot")}
         </Link>
 
         {formError && <Text style={styles.formError}>{formError}</Text>}
 
         <ButtonRow>
           <PrimaryButton
-            title={loading ? "Connexion..." : "Se connecter"}
+            title={loading ? t("login.submitting") : t("login.submit")}
             disabled={loading}
             onPress={onLogin}
           />
         </ButtonRow>
 
         <Text style={styles.bottom}>
-          Pas encore de compte ?{" "}
+          {t("login.noAccount")}{" "}
           <Link href="/register" style={styles.link}>
-            Créer un compte
+            {t("login.create")}
           </Link>
         </Text>
       </Card>
 
       {ENV.USE_MOCKS && (
         <View style={styles.demo}>
-          <Text style={styles.demoTitle}>Comptes de démonstration</Text>
-          <Text style={styles.demoText}>
-            Écrivez le statut avant le @, mot de passe au choix :
-          </Text>
+          <Text style={styles.demoTitle}>{t("login.demoTitle")}</Text>
+          <Text style={styles.demoText}>{t("login.demoLine1")}</Text>
           <Text style={styles.demoText}>
             draft@test.com · pending@test.com · approved@test.com ·
             payment_pending@test.com · active@test.com · rejected@test.com ·
             suspended@test.com
           </Text>
-          <Text style={styles.demoText}>
-            Mot de passe « wrongpass » = erreur de connexion.
-          </Text>
+          <Text style={styles.demoText}>{t("login.demoLine3")}</Text>
         </View>
       )}
     </Screen>

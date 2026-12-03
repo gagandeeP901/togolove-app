@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { fonts, light } from "../config/theme";
+import LanguageSwitch from "./LanguageSwitch";
 
 export type Option<T extends string> = { value: T; label: string };
 
@@ -19,7 +20,10 @@ export function Screen(props: { children: ReactNode }) {
       contentContainerStyle={s.screenContent}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={s.column}>{props.children}</View>
+      <View style={s.column}>
+        <LanguageSwitch />
+        {props.children}
+      </View>
     </ScrollView>
   );
 }
@@ -208,6 +212,8 @@ export function SecondaryButton(props: {
   );
 }
 
+// Inter: each weight is its own font family (no fontWeight, so bold also
+// works on Android). sans = 400, sansSemiBold = 600, sansBold = 700.
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: light.pageBg },
   screenContent: { paddingHorizontal: 20, paddingVertical: 40 },
@@ -221,6 +227,7 @@ const s = StyleSheet.create({
     textAlign: "center",
   },
   subtitle: {
+    fontFamily: fonts.sans,
     color: light.pageMuted,
     fontSize: 14,
     textAlign: "center",
@@ -258,10 +265,14 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   circleOn: { backgroundColor: light.pageGold },
-  circleText: { color: light.pageGold, fontWeight: "700", fontSize: 13 },
+  circleText: {
+    fontFamily: fonts.sansBold,
+    color: light.pageGold,
+    fontSize: 13,
+  },
   circleTextOn: { color: light.onGold },
-  stepLabel: { color: light.pageMuted, fontSize: 12 },
-  stepLabelOn: { color: light.pageText, fontWeight: "600" },
+  stepLabel: { fontFamily: fonts.sans, color: light.pageMuted, fontSize: 12 },
+  stepLabelOn: { fontFamily: fonts.sansSemiBold, color: light.pageText },
 
   grid: { gap: 16, marginTop: 16 },
   row: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
@@ -269,12 +280,13 @@ const s = StyleSheet.create({
   half: { flex: 1, minWidth: 0 },
 
   label: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     marginBottom: 6,
   },
   input: {
+    fontFamily: fonts.sans,
     backgroundColor: light.white,
     borderWidth: 1,
     borderColor: light.border,
@@ -286,9 +298,20 @@ const s = StyleSheet.create({
   },
   inputError: { borderColor: light.error, backgroundColor: light.errorBg },
   fixed: { backgroundColor: light.background, justifyContent: "center" },
-  fixedText: { color: light.textMuted, fontSize: 15 },
-  error: { color: light.error, fontSize: 12, marginTop: 4 },
-  hint: { color: light.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 },
+  fixedText: { fontFamily: fonts.sans, color: light.textMuted, fontSize: 15 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 4,
+  },
+  hint: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 12,
+    marginTop: 4,
+    lineHeight: 17,
+  },
 
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
@@ -300,8 +323,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
   },
   chipOn: { backgroundColor: light.gold, borderColor: light.gold },
-  chipText: { color: light.text, fontSize: 14 },
-  chipTextOn: { color: light.onGold, fontWeight: "700" },
+  chipText: { fontFamily: fonts.sans, color: light.text, fontSize: 14 },
+  chipTextOn: { fontFamily: fonts.sansBold, color: light.onGold },
 
   checkRow: {
     flexDirection: "row",
@@ -320,8 +343,14 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   boxOn: { backgroundColor: light.gold },
-  tick: { color: light.onGold, fontWeight: "800", fontSize: 14 },
-  checkText: { color: light.text, fontSize: 13, flex: 1, lineHeight: 19 },
+  tick: { fontFamily: fonts.sansBold, color: light.onGold, fontSize: 14 },
+  checkText: {
+    fontFamily: fonts.sans,
+    color: light.text,
+    fontSize: 13,
+    flex: 1,
+    lineHeight: 19,
+  },
 
   buttonRow: { flexDirection: "row", gap: 12, marginTop: 24 },
   btnPrimary: {
@@ -332,7 +361,11 @@ const s = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
   },
-  btnPrimaryText: { color: light.onGold, fontSize: 15, fontWeight: "700" },
+  btnPrimaryText: {
+    fontFamily: fonts.sansBold,
+    color: light.onGold,
+    fontSize: 15,
+  },
   btnDisabled: { opacity: 0.45 },
   btnSecondary: {
     flexGrow: 1,
@@ -344,5 +377,9 @@ const s = StyleSheet.create({
     borderRadius: 12,
     alignItems: "center",
   },
-  btnSecondaryText: { color: light.goldDark, fontSize: 15, fontWeight: "600" },
+  btnSecondaryText: {
+    fontFamily: fonts.sansSemiBold,
+    color: light.goldDark,
+    fontSize: 15,
+  },
 });
