@@ -6,13 +6,15 @@ import { apiRequest } from "../api/client";
 import { clearToken } from "../auth/session";
 import { Card, PageTitle, Screen } from "../components/ui";
 import { fonts, light } from "../config/theme";
+import type { TranslationKey } from "../i18n";
+import { useLocale, useT } from "../i18n";
 
 // Pages of the TOGOLOVE website (made by the other developer)
 const SITE = "https://togolove-cahr.vercel.app";
-const LEGAL = [
-  { label: "Conditions d’utilisation", url: `${SITE}/conditions` },
-  { label: "Politique de confidentialité", url: `${SITE}/confidentialite` },
-  { label: "Politique de remboursement", url: `${SITE}/remboursement` },
+const LEGAL: { key: TranslationKey; url: string }[] = [
+  { key: "settings.terms", url: `${SITE}/conditions` },
+  { key: "settings.privacy", url: `${SITE}/confidentialite` },
+  { key: "settings.refund", url: `${SITE}/remboursement` },
 ];
 
 type ConfigResponse = { data: { support_email: string } };
@@ -44,6 +46,8 @@ function RowItem(props: {
 
 export default function Settings() {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [supportEmail, setSupportEmail] = useState<string | null>(null);
   const version = Constants.expoConfig?.version ?? "1.0.0";
@@ -75,17 +79,27 @@ export default function Settings() {
   return (
     <Screen>
       <Pressable onPress={goBack} accessibilityRole="button">
-        <Text style={styles.back}>← Retour</Text>
+        <Text style={styles.back}>{t("settings.back")}</Text>
       </Pressable>
 
-      <PageTitle>Réglages</PageTitle>
+      <PageTitle>{t("settings.title")}</PageTitle>
 
       <Card>
-        <Text style={styles.section}>Informations légales</Text>
+        <Text style={styles.section}>{t("settings.preferences")}</Text>
+        <RowItem
+          label={t("settings.language")}
+          right={`${locale === "fr" ? "Français" : "English"}  ›`}
+          last
+          onPress={() => router.push("/language")}
+        />
+      </Card>
+
+      <Card>
+        <Text style={styles.section}>{t("settings.legal")}</Text>
         {LEGAL.map((l, i) => (
           <RowItem
             key={l.url}
-            label={l.label}
+            label={t(l.key)}
             last={i === LEGAL.length - 1}
             onPress={() => Linking.openURL(l.url)}
           />
@@ -93,15 +107,15 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text style={styles.section}>Assistance</Text>
+        <Text style={styles.section}>{t("settings.assistance")}</Text>
         <RowItem
-          label="Signaler un problème"
+          label={t("settings.report")}
           last={!supportEmail}
           onPress={() => router.push("/report")}
         />
         {supportEmail ? (
           <RowItem
-            label="Écrire au support"
+            label={t("settings.support")}
             sub={supportEmail}
             last
             onPress={() => Linking.openURL(`mailto:${supportEmail}`)}
@@ -110,14 +124,14 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text style={styles.section}>Compte</Text>
+        <Text style={styles.section}>{t("settings.account")}</Text>
         <RowItem
-          label={busy ? "Déconnexion..." : "Se déconnecter"}
+          label={busy ? t("settings.loggingOut") : t("settings.logout")}
           right=""
           onPress={logout}
         />
         <RowItem
-          label="Supprimer mon compte"
+          label={t("settings.delete")}
           danger
           last
           onPress={() => router.push("/delete-account")}
@@ -125,7 +139,9 @@ export default function Settings() {
       </Card>
 
       <View style={styles.footer}>
-        <Text style={styles.version}>TOGOLOVE · Version {version}</Text>
+        <Text style={styles.version}>
+          {t("settings.version")} {version}
+        </Text>
       </View>
     </Screen>
   );
@@ -159,7 +175,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   rowDanger: { fontFamily: fonts.sansSemiBold, color: "#B3261E" },
-  chevron: { fontFamily: fonts.sans, fontSize: 20, color: light.textMuted },
+  chevron: { fontFamily: fonts.sans, fontSize: 16, color: light.textMuted },
   footer: { alignItems: "center", marginTop: 24 },
   version: { fontFamily: fonts.sans, fontSize: 12, color: light.pageMuted },
 });
