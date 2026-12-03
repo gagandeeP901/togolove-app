@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
 
 type Props = {
   label: string;
@@ -32,7 +32,7 @@ export default function DateField(props: Props) {
           boxSizing: "border-box",
           padding: "11px 14px",
           fontSize: 15,
-          fontFamily: "inherit",
+          fontFamily: fonts.sans,
           color: light.text,
           backgroundColor: props.error ? light.errorBg : light.white,
           border: `1px solid ${props.error ? light.error : light.border}`,
@@ -50,10 +50,15 @@ const s = StyleSheet.create({
   full: { width: "100%" },
   half: { flex: 1, minWidth: 0 },
   label: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     marginBottom: 6,
   },
-  error: { color: light.error, fontSize: 12, marginTop: 4 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 4,
+  },
 });

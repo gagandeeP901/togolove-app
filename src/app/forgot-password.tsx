@@ -3,15 +3,15 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { apiRequest, asApiError } from "../api/client";
 import {
-    ButtonRow,
-    Card,
-    Field,
-    Grid,
-    PageTitle,
-    PrimaryButton,
-    Screen,
+  ButtonRow,
+  Card,
+  Field,
+  Grid,
+  PageTitle,
+  PrimaryButton,
+  Screen,
 } from "../components/ui";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -93,16 +93,17 @@ export default function ForgotPassword() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
   success: {
+    fontFamily: fonts.sans,
     color: light.text,
     fontSize: 14,
     lineHeight: 22,
     textAlign: "center",
   },
   backBtn: {
+    fontFamily: fonts.sansBold,
     color: light.goldDark,
-    fontWeight: "700",
     fontSize: 14,
     textAlign: "center",
     marginTop: 20,

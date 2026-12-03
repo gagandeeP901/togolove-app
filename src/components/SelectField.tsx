@@ -1,13 +1,13 @@
 import { useState } from "react";
 import {
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
 import type { Option } from "./ui";
 
 export default function SelectField<T extends string>(props: {
@@ -78,9 +78,9 @@ const s = StyleSheet.create({
   full: { width: "100%" },
   half: { flex: 1, minWidth: 0 },
   label: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     marginBottom: 6,
   },
   box: {
@@ -96,9 +96,19 @@ const s = StyleSheet.create({
     gap: 8,
   },
   boxError: { borderColor: light.error, backgroundColor: light.errorBg },
-  value: { color: light.text, fontSize: 15, flexShrink: 1 },
+  value: {
+    fontFamily: fonts.sans,
+    color: light.text,
+    fontSize: 15,
+    flexShrink: 1,
+  },
   chevron: { color: light.text, fontSize: 14 },
-  error: { color: light.error, fontSize: 12, marginTop: 4 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 4,
+  },
 
   overlay: {
     flex: 1,
@@ -115,9 +125,9 @@ const s = StyleSheet.create({
     alignSelf: "center",
   },
   sheetTitle: {
+    fontFamily: fonts.sansBold,
     color: light.text,
     fontSize: 15,
-    fontWeight: "700",
     marginBottom: 8,
   },
   list: { maxHeight: 360 },
@@ -130,7 +140,7 @@ const s = StyleSheet.create({
     borderRadius: 8,
   },
   optionOn: { backgroundColor: light.goldSoft },
-  optionText: { color: light.text, fontSize: 15 },
-  optionTextOn: { fontWeight: "700" },
-  check: { color: light.goldDark, fontWeight: "800" },
+  optionText: { fontFamily: fonts.sans, color: light.text, fontSize: 15 },
+  optionTextOn: { fontFamily: fonts.sansBold },
+  check: { fontFamily: fonts.sansBold, color: light.goldDark },
 });

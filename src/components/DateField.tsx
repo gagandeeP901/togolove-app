@@ -1,14 +1,14 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { ReactNode, useState } from "react";
 import {
-    Modal,
-    Platform,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
-import { light } from "../config/theme";
+import { fonts, light } from "../config/theme";
 
 type Props = {
   label: string;
@@ -111,9 +111,9 @@ const s = StyleSheet.create({
   full: { width: "100%" },
   half: { flex: 1, minWidth: 0 },
   label: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     marginBottom: 6,
   },
   box: {
@@ -129,10 +129,20 @@ const s = StyleSheet.create({
     gap: 8,
   },
   boxError: { borderColor: light.error, backgroundColor: light.errorBg },
-  value: { color: light.text, fontSize: 15, flexShrink: 1 },
+  value: {
+    fontFamily: fonts.sans,
+    color: light.text,
+    fontSize: 15,
+    flexShrink: 1,
+  },
   placeholder: { color: light.textMuted },
   icon: { fontSize: 14 },
-  error: { color: light.error, fontSize: 12, marginTop: 4 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 4,
+  },
   overlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
@@ -154,5 +164,5 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginTop: 8,
   },
-  okText: { color: light.onGold, fontWeight: "700", fontSize: 15 },
+  okText: { fontFamily: fonts.sansBold, color: light.onGold, fontSize: 15 },
 });

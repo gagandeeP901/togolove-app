@@ -484,12 +484,23 @@ export default function Application() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: light.pageGold, fontSize: 15 },
+  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
   heading: { fontFamily: fonts.serif, fontSize: 22, color: light.text },
-  sub: { color: light.textMuted, fontSize: 13, marginTop: 6, lineHeight: 19 },
+  sub: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 13,
+    marginTop: 6,
+    lineHeight: 19,
+  },
   spacer: { flex: 1 },
   continueWrap: { alignItems: "flex-end", marginTop: 24 },
-  summaryError: { color: light.error, fontSize: 12, marginTop: 14 },
+  summaryError: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 14,
+  },
 
   rules: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
   rule: {
@@ -501,8 +512,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   ruleOn: { borderColor: light.gold, backgroundColor: light.goldSoft },
-  ruleText: { color: light.textMuted, fontSize: 11 },
-  ruleTextOn: { color: light.goldDark, fontWeight: "700" },
+  ruleText: { fontFamily: fonts.sans, color: light.textMuted, fontSize: 11 },
+  ruleTextOn: { fontFamily: fonts.sansBold, color: light.goldDark },
 
   reviewBox: {
     backgroundColor: light.background,
@@ -517,23 +528,24 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 12,
   },
-  reviewKey: { color: light.textMuted, fontSize: 13 },
+  reviewKey: { fontFamily: fonts.sans, color: light.textMuted, fontSize: 13 },
   reviewVal: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     flexShrink: 1,
     textAlign: "right",
   },
   photosLabel: {
+    fontFamily: fonts.sansSemiBold,
     color: light.text,
     fontSize: 13,
-    fontWeight: "600",
     marginTop: 16,
   },
   thumbs: { flexDirection: "row", gap: 8, marginTop: 8 },
   thumb: { flex: 1, aspectRatio: 3 / 4, borderRadius: 8 },
   notice: {
+    fontFamily: fonts.sans,
     color: light.textMuted,
     fontSize: 12,
     marginTop: 14,

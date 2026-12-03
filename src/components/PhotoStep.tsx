@@ -143,11 +143,17 @@ export default function PhotoStep(props: {
 
 const styles = StyleSheet.create({
   heading: { fontFamily: fonts.serif, fontSize: 22, color: light.text },
-  sub: { color: light.textMuted, fontSize: 13, marginTop: 6, lineHeight: 19 },
+  sub: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 13,
+    marginTop: 6,
+    lineHeight: 19,
+  },
   count: {
+    fontFamily: fonts.sansSemiBold,
     color: light.goldDark,
     fontSize: 13,
-    fontWeight: "600",
     marginTop: 8,
   },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 16 },
@@ -165,7 +171,12 @@ const styles = StyleSheet.create({
   },
   img: { width: "100%", height: "100%" },
   plus: { color: light.gold, fontSize: 30, lineHeight: 32 },
-  add: { color: light.goldDark, fontSize: 12, marginTop: 2 },
+  add: {
+    fontFamily: fonts.sans,
+    color: light.goldDark,
+    fontSize: 12,
+    marginTop: 2,
+  },
   pill: {
     position: "absolute",
     left: 6,
@@ -175,7 +186,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
   },
-  pillText: { color: light.white, fontSize: 10, fontWeight: "600" },
+  pillText: {
+    fontFamily: fonts.sansSemiBold,
+    color: light.white,
+    fontSize: 10,
+  },
   x: {
     position: "absolute",
     top: 6,
@@ -188,9 +203,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   xText: {
+    fontFamily: fonts.sansBold,
     color: light.white,
     fontSize: 16,
-    fontWeight: "800",
     lineHeight: 18,
   },
   overlay: {
@@ -203,6 +218,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  error: { color: light.error, fontSize: 12, marginTop: 10 },
-  detail: { color: light.textMuted, fontSize: 11, marginTop: 4 },
+  error: {
+    fontFamily: fonts.sans,
+    color: light.error,
+    fontSize: 12,
+    marginTop: 10,
+  },
+  detail: {
+    fontFamily: fonts.sans,
+    color: light.textMuted,
+    fontSize: 11,
+    marginTop: 4,
+  },
 });

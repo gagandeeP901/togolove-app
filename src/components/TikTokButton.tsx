@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text } from "react-native";
 import { apiRequest } from "../api/client";
-import { colors, light } from "../config/theme";
+import { colors, fonts, light } from "../config/theme";
 
 type ConfigResponse = { data: { tiktok_page_url: string } };
 
@@ -66,5 +66,5 @@ const styles = StyleSheet.create({
     backgroundColor: light.goldSoft,
     alignSelf: "flex-start",
   },
-  text: { fontSize: 14, fontWeight: "600" },
+  text: { fontFamily: fonts.sansSemiBold, fontSize: 14 },
 });
