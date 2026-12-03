@@ -13,15 +13,17 @@ import { asApiError } from "../api/client";
 import { bootstrap } from "../auth/bootstrap";
 import TikTokButton from "../components/TikTokButton";
 import { colors, fonts } from "../config/theme";
+import { useT } from "../i18n";
 
 // The check runs only once per app launch.
-// Coming back to this screen later (← Accueil) never redirects again.
+// Coming back to this screen later (← Home) never redirects again.
 let gateDone = false;
 
 type Phase = "checking" | "offline" | "ready";
 
 export default function Welcome() {
   const router = useRouter();
+  const t = useT();
   const [phase, setPhase] = useState<Phase>(gateDone ? "ready" : "checking");
 
   async function run() {
@@ -66,12 +68,9 @@ export default function Welcome() {
 
           {phase === "offline" && (
             <View style={styles.offline}>
-              <Text style={styles.offlineText}>
-                Impossible de se connecter. Vérifiez votre connexion internet et
-                réessayez.
-              </Text>
+              <Text style={styles.offlineText}>{t("welcome.offline")}</Text>
               <Pressable style={styles.btnGold} onPress={run}>
-                <Text style={styles.btnGoldText}>Réessayer</Text>
+                <Text style={styles.btnGoldText}>{t("welcome.retry")}</Text>
               </Pressable>
             </View>
           )}
@@ -98,21 +97,19 @@ export default function Welcome() {
           style={styles.btnGold}
           onPress={() => router.push("/register")}
         >
-          <Text style={styles.btnGoldText}>Créer un compte</Text>
+          <Text style={styles.btnGoldText}>{t("welcome.create")}</Text>
         </Pressable>
 
         <Pressable
           style={styles.btnOutline}
           onPress={() => router.push("/login")}
         >
-          <Text style={styles.btnOutlineText}>Connexion</Text>
+          <Text style={styles.btnOutlineText}>{t("welcome.login")}</Text>
         </Pressable>
 
         <TikTokButton variant="dark" />
 
-        <Text style={styles.note}>
-          Service privé · Réservé aux Togolais (femmes 23+, hommes 26+)
-        </Text>
+        <Text style={styles.note}>{t("welcome.note")}</Text>
       </View>
     </View>
   );

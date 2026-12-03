@@ -2,6 +2,16 @@ import type { TranslationKey } from "./fr";
 
 // English = second language. Every key of fr.ts must exist here.
 export const en: Record<TranslationKey, string> = {
+  // Welcome screen
+  "welcome.create": "Create an account",
+  "welcome.login": "Log in",
+  "welcome.note":
+    "Private service · Reserved for Togolese citizens (women 23+, men 26+)",
+  "welcome.offline":
+    "Unable to connect. Check your internet connection and try again.",
+  "welcome.retry": "Try again",
+  "tiktok.follow": "Follow TOGOLOVE on TikTok",
+
   // Language screen
   "language.title": "Language",
   "language.subtitle": "Choose the language of the app",

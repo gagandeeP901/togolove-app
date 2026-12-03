@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text } from "react-native";
 import { apiRequest } from "../api/client";
 import { colors, fonts, light } from "../config/theme";
+import { useT } from "../i18n";
 
 type ConfigResponse = { data: { tiktok_page_url: string } };
 
@@ -20,6 +21,7 @@ export default function TikTokButton(props: {
   variant?: "dark" | "light";
   title?: string;
 }) {
+  const t = useT();
   const [url, setUrl] = useState<string | null>(cachedUrl);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function TikTokButton(props: {
   if (!url) return null;
 
   const dark = props.variant === "dark";
-  const title = props.title ?? "Suivre TOGOLOVE sur TikTok";
+  const title = props.title ?? t("tiktok.follow");
   const color = dark ? colors.gold : light.text;
 
   return (

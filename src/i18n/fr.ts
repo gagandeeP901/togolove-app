@@ -1,6 +1,16 @@
 // French = default language (contract §12B rule 8).
 // To add a text: add the key here AND in en.ts.
 export const fr = {
+  // Welcome screen
+  "welcome.create": "Créer un compte",
+  "welcome.login": "Connexion",
+  "welcome.note":
+    "Service privé · Réservé aux Togolais (femmes 23+, hommes 26+)",
+  "welcome.offline":
+    "Impossible de se connecter. Vérifiez votre connexion internet et réessayez.",
+  "welcome.retry": "Réessayer",
+  "tiktok.follow": "Suivre TOGOLOVE sur TikTok",
+
   // Language screen
   "language.title": "Langue",
   "language.subtitle": "Choisissez la langue de l’application",
