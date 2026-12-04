@@ -21,54 +21,45 @@ import {
   Stepper,
 } from "../components/ui";
 import { MIN_AGE } from "../config/rules";
+import { countryOptions } from "../config/countries";
+import { useLocale } from "../i18n";
 import { fonts, light } from "../config/theme";
+import type { TranslationKey } from "../i18n";
+import { useT } from "../i18n";
 
-const GENDERS: Option<"male" | "female">[] = [
-  { value: "male", label: "Homme" },
-  { value: "female", label: "Femme" },
+type OptKey<T extends string> = { value: T; key: TranslationKey };
+
+const GENDER_KEYS: OptKey<"male" | "female">[] = [
+  { value: "male", key: "gender.male" },
+  { value: "female", key: "gender.female" },
 ];
-const COUNTRIES: Option<string>[] = [
-  { value: "TG", label: "Togo" },
-  { value: "FR", label: "France" },
-  { value: "BE", label: "Belgique" },
-  { value: "CA", label: "Canada" },
-  { value: "US", label: "États-Unis" },
-  { value: "GB", label: "Royaume-Uni" },
-  { value: "DE", label: "Allemagne" },
-  { value: "CH", label: "Suisse" },
-  { value: "IT", label: "Italie" },
-  { value: "ES", label: "Espagne" },
-  { value: "NL", label: "Pays-Bas" },
-  { value: "CI", label: "Côte d’Ivoire" },
-  { value: "BJ", label: "Bénin" },
-  { value: "GH", label: "Ghana" },
-  { value: "NG", label: "Nigeria" },
-  { value: "BF", label: "Burkina Faso" },
-  { value: "SN", label: "Sénégal" },
-  { value: "GA", label: "Gabon" },
-  { value: "CM", label: "Cameroun" },
-  { value: "ZA", label: "Afrique du Sud" },
-  { value: "AE", label: "Émirats arabes unis" },
+const MARITAL_KEYS: OptKey<"single" | "divorced" | "widowed">[] = [
+  { value: "single", key: "marital.single" },
+  { value: "divorced", key: "marital.divorced" },
+  { value: "widowed", key: "marital.widowed" },
 ];
-const MARITAL: Option<"single" | "divorced" | "widowed">[] = [
-  { value: "single", label: "Célibataire" },
-  { value: "divorced", label: "Divorcé(e)" },
-  { value: "widowed", label: "Veuf / Veuve" },
+const LOOKING_KEYS: OptKey<"marriage" | "serious_relationship">[] = [
+  { value: "marriage", key: "looking.marriage" },
+  { value: "serious_relationship", key: "looking.serious_relationship" },
 ];
-const LOOKING: Option<"marriage" | "serious_relationship">[] = [
-  { value: "marriage", label: "Mariage" },
-  { value: "serious_relationship", label: "Relation sérieuse" },
+const CHILDREN_KEYS: OptKey<"none" | "yes" | "no">[] = [
+  { value: "none", key: "children.none" },
+  { value: "yes", key: "children.yes" },
+  { value: "no", key: "children.no" },
 ];
-const CHILDREN: Option<"none" | "yes" | "no">[] = [
-  { value: "none", label: "Non précisé" },
-  { value: "yes", label: "Oui" },
-  { value: "no", label: "Non" },
-];
+
+// Turn a list of keys into options with the label in the current language
+function opts<T extends string>(
+  list: OptKey<T>[],
+  t: (k: TranslationKey) => string,
+): Option<T>[] {
+  return list.map((o) => ({ value: o.value, label: t(o.key) }));
+}
 
 type SubmitResponse = { data: { status: string; submitted_at: string } };
 
-function labelOf<T extends string>(opts: Option<T>[], v: T | null) {
-  return opts.find((o) => o.value === v)?.label ?? "-";
+function labelOf<T extends string>(list: Option<T>[], v: T | null) {
+  return list.find((o) => o.value === v)?.label ?? "-";
 }
 
 // iso = "AAAA-MM-JJ"
@@ -81,42 +72,66 @@ function ageFrom(iso: string): number {
   return age;
 }
 
-function tooYoungMessage(g: "male" | "female") {
-  return g === "female"
-    ? `Les femmes doivent avoir ${MIN_AGE.female} ans ou plus.`
-    : `Les hommes doivent avoir ${MIN_AGE.male} ans ou plus.`;
-}
-
 // Two boxes under the date field: the one of the selected gender is highlighted
 function AgeRules(props: { gender: "male" | "female" | null }) {
+  const t = useT();
+  const locale = useLocale();
   const male = props.gender === "male";
   const female = props.gender === "female";
   return (
     <View style={styles.rules}>
       <View style={[styles.rule, male && styles.ruleOn]}>
         <Text style={[styles.ruleText, male && styles.ruleTextOn]}>
-          Hommes : min. {MIN_AGE.male} ans
+          {t("app.ageRule.men").replace("{n}", String(MIN_AGE.male))}
         </Text>
       </View>
       <View style={[styles.rule, female && styles.ruleOn]}>
         <Text style={[styles.ruleText, female && styles.ruleTextOn]}>
-          Femmes : min. {MIN_AGE.female} ans
+          {t("app.ageRule.women").replace("{n}", String(MIN_AGE.female))}
         </Text>
       </View>
     </View>
   );
 }
 
+// International calling codes for commonly selected residence countries.
+// Existing manually entered phone numbers are never overwritten.
+const DIAL_CODES: Record<string, string> = {
+  TG: "+228", FR: "+33", BE: "+32", CA: "+1", US: "+1", GB: "+44",
+  DE: "+49", CH: "+41", IT: "+39", ES: "+34", NL: "+31", CI: "+225",
+  BJ: "+229", GH: "+233", NG: "+234", BF: "+226", SN: "+221", GA: "+241",
+  CM: "+237", ZA: "+27", AE: "+971", MA: "+212", IN: "+91", AU: "+61",
+  BR: "+55", CN: "+86", JP: "+81", KR: "+82", PT: "+351", IE: "+353",
+  SE: "+46", NO: "+47", DK: "+45", FI: "+358", LU: "+352", AT: "+43",
+  RU: "+7", TR: "+90", SA: "+966", QA: "+974", KW: "+965", EG: "+20",
+  KE: "+254", UG: "+256", TZ: "+255", RW: "+250", ET: "+251", DZ: "+213",
+  TN: "+216", LY: "+218", ML: "+223", NE: "+227", TD: "+235", CG: "+242",
+  CD: "+243", GM: "+220", GN: "+224", SL: "+232", LR: "+231", MU: "+230",
+  MX: "+52", AR: "+54", CL: "+56", CO: "+57", PE: "+51", NZ: "+64",
+  SG: "+65", MY: "+60", TH: "+66", ID: "+62", PH: "+63", PK: "+92",
+  BD: "+880", LK: "+94", NP: "+977", UA: "+380", PL: "+48", GR: "+30",
+  IS: "+354", HR: "+385", CZ: "+420", RO: "+40", HU: "+36", IL: "+972",
+  JO: "+962", LB: "+961", IR: "+98", IQ: "+964", BH: "+973", OM: "+968",
+};
+
 export default function Application() {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [step, setStep] = useState(1);
+
+  const GENDERS = opts(GENDER_KEYS, t);
+  const COUNTRIES = countryOptions(locale);
+  const MARITAL = opts(MARITAL_KEYS, t);
+  const LOOKING = opts(LOOKING_KEYS, t);
+  const CHILDREN = opts(CHILDREN_KEYS, t);
 
   const [fullName, setFullName] = useState("");
   const [dob, setDob] = useState(""); // "AAAA-MM-JJ"
   const [gender, setGender] = useState<"male" | "female" | null>(null);
   const [country, setCountry] = useState("TG");
   const [city, setCity] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState("+228");
   const [profession, setProfession] = useState("");
   const [marital, setMarital] = useState<
     "single" | "divorced" | "widowed" | null
@@ -135,6 +150,12 @@ export default function Application() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  function tooYoungMessage(g: "male" | "female") {
+    return g === "female"
+      ? t("app.err.tooYoungWomen").replace("{n}", String(MIN_AGE.female))
+      : t("app.err.tooYoungMen").replace("{n}", String(MIN_AGE.male));
+  }
+
   function clearError(key: string) {
     setErrors((prev) => {
       if (!prev[key]) return prev;
@@ -152,26 +173,25 @@ export default function Application() {
   const dobError =
     errors.date_of_birth ??
     (badDate
-      ? "Date invalide."
+      ? t("app.err.invalidDate")
       : tooYoung && gender
         ? tooYoungMessage(gender)
         : undefined);
 
   function validate() {
     const e: Record<string, string> = {};
-    const req = "Ce champ est obligatoire.";
+    const req = t("common.required");
 
     if (!fullName.trim()) e.full_name = req;
 
     if (!dob) e.date_of_birth = req;
-    else if (badDate) e.date_of_birth = "Date invalide.";
+    else if (badDate) e.date_of_birth = t("app.err.invalidDate");
     else if (gender && age !== null && age < MIN_AGE[gender])
       e.date_of_birth = tooYoungMessage(gender);
 
     if (!gender) e.gender = req;
     if (!city.trim()) e.city = req;
-    if (!/^\+[1-9]\d{7,14}$/.test(phone))
-      e.phone = "Format international, ex. +22890123456.";
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) e.phone = t("app.f.phoneHint");
     if (!profession.trim()) e.profession = req;
     if (!marital) e.marital_status = req;
     if (!looking) e.looking_for = req;
@@ -179,13 +199,13 @@ export default function Application() {
     const min = Number(ageMin);
     const max = Number(ageMax);
     if (!ageMin || !Number.isInteger(min) || min < 18)
-      e.preferred_age_min = "Minimum 18.";
+      e.preferred_age_min = t("app.err.min18");
     if (!ageMax || !Number.isInteger(max) || max > 99 || max < min)
-      e.preferred_age_max = "Entre l’âge minimum et 99.";
+      e.preferred_age_max = t("app.err.maxAge");
 
     const tt = tiktok.replace(/^@/, "");
     if (!/^[A-Za-z0-9_.]{2,50}$/.test(tt))
-      e.tiktok_username = "2 à 50 caractères : lettres, chiffres, _ ou .";
+      e.tiktok_username = t("app.err.tiktok");
 
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -226,54 +246,56 @@ export default function Application() {
       router.replace("/status");
     } catch (e) {
       console.log("SUBMIT ERROR", e);
-      setSubmitError(
-        "Envoi impossible. Vérifiez votre connexion et réessayez.",
-      );
+      setSubmitError(t("app.err.submit"));
     } finally {
       setSubmitting(false);
     }
   }
 
   const reviewRows: [string, string][] = [
-    ["Nom complet", fullName.trim()],
-    ["Date de naissance", dob ? dob.split("-").reverse().join("/") : ""],
-    ["Genre", labelOf(GENDERS, gender)],
-    ["Nationalité", "Togolaise"],
-    ["Résidence", `${city.trim()}, ${labelOf(COUNTRIES, country)}`],
-    ["Téléphone", phone],
-    ["Profession", profession.trim()],
-    ["Situation", labelOf(MARITAL, marital)],
-    ["Je recherche", labelOf(LOOKING, looking)],
-    ["Âge souhaité", `${ageMin} – ${ageMax} ans`],
+    [t("app.f.fullName"), fullName.trim()],
+    [t("app.f.dob"), dob ? dob.split("-").reverse().join("/") : ""],
+    [t("app.f.gender"), labelOf(GENDERS, gender)],
+    [t("app.f.nationality"), t("app.f.nationalityValue")],
+    [
+      t("app.review.residence"),
+      `${city.trim()}, ${labelOf(COUNTRIES, country)}`,
+    ],
+    [t("app.f.phone"), phone],
+    [t("app.f.profession"), profession.trim()],
+    [t("app.review.situation"), labelOf(MARITAL, marital)],
+    [t("app.f.looking"), labelOf(LOOKING, looking)],
+    [t("app.review.prefAge"), `${ageMin} – ${ageMax} ${t("common.years")}`],
     ["TikTok", tiktok.startsWith("@") ? tiktok : `@${tiktok}`],
   ];
 
   return (
     <Screen>
       <Link href="/" replace style={styles.back}>
-        ← Accueil
+        {t("common.home")}
       </Link>
 
-      <PageTitle>Votre candidature</PageTitle>
+      <PageTitle>{t("app.title")}</PageTitle>
 
       <Stepper
         step={step}
-        labels={["Profil", "Photos", "Vérification"]}
+        labels={[
+          t("app.step.profile"),
+          t("app.step.photos"),
+          t("app.step.review"),
+        ]}
         onStepPress={setStep}
       />
 
       <Card>
         {step === 1 && (
           <View>
-            <Text style={styles.heading}>Votre profil</Text>
-            <Text style={styles.sub}>
-              Tous les champs sont obligatoires, sauf ceux marqués « facultatif
-              ».
-            </Text>
+            <Text style={styles.heading}>{t("app.profile.title")}</Text>
+            <Text style={styles.sub}>{t("app.profile.sub")}</Text>
 
             <Grid>
               <Field
-                label="Nom complet"
+                label={t("app.f.fullName")}
                 value={fullName}
                 onChangeText={setFullName}
                 error={errors.full_name}
@@ -282,7 +304,7 @@ export default function Application() {
               <Row>
                 <DateField
                   half
-                  label="Date de naissance"
+                  label={t("app.f.dob")}
                   value={dob}
                   onChange={(v) => {
                     setDob(v);
@@ -293,7 +315,7 @@ export default function Application() {
                 />
                 <SelectField
                   half
-                  label="Genre"
+                  label={t("app.f.gender")}
                   options={GENDERS}
                   value={gender}
                   onChange={(v) => {
@@ -306,32 +328,43 @@ export default function Application() {
               </Row>
 
               <Row>
-                <FixedField half label="Nationalité" value="Togolaise" />
+                <FixedField
+                  half
+                  label={t("app.f.nationality")}
+                  value={t("app.f.nationalityValue")}
+                />
                 <SelectField
                   half
-                  label="Pays de résidence"
+                  label={t("app.f.country")}
                   options={COUNTRIES}
                   value={country}
-                  onChange={setCountry}
+                  onChange={(v) => {
+                    setCountry(v);
+                    const dial = DIAL_CODES[v];
+                    if (dial && (!phone.trim() || phone.trim() === DIAL_CODES[country])) setPhone(dial);
+                  }}
+                  searchable
+                  showCountryFlags
+                  searchPlaceholder={locale === "fr" ? "Rechercher un pays…" : "Search countries…"}
                 />
               </Row>
 
               <Row>
                 <Field
                   half
-                  label="Ville"
+                  label={t("app.f.city")}
                   value={city}
                   onChangeText={setCity}
                   error={errors.city}
                 />
                 <Field
                   half
-                  label="Téléphone"
+                  label={t("app.f.phone")}
                   value={phone}
                   onChangeText={setPhone}
                   keyboardType="phone-pad"
                   placeholder="+22890123456"
-                  hint="Format international, ex. +22890123456."
+                  hint={t("app.f.phoneHint")}
                   error={errors.phone}
                 />
               </Row>
@@ -339,14 +372,14 @@ export default function Application() {
               <Row>
                 <Field
                   half
-                  label="Profession"
+                  label={t("app.f.profession")}
                   value={profession}
                   onChangeText={setProfession}
                   error={errors.profession}
                 />
                 <SelectField
                   half
-                  label="Situation matrimoniale"
+                  label={t("app.f.marital")}
                   options={MARITAL}
                   value={marital}
                   onChange={setMarital}
@@ -357,7 +390,7 @@ export default function Application() {
               <Row>
                 <SelectField
                   half
-                  label="Je recherche"
+                  label={t("app.f.looking")}
                   options={LOOKING}
                   value={looking}
                   onChange={setLooking}
@@ -365,7 +398,7 @@ export default function Application() {
                 />
                 <Field
                   half
-                  label="Âge minimum souhaité"
+                  label={t("app.f.ageMin")}
                   value={ageMin}
                   onChangeText={setAgeMin}
                   keyboardType="number-pad"
@@ -377,7 +410,7 @@ export default function Application() {
               <Row>
                 <Field
                   half
-                  label="Âge maximum souhaité"
+                  label={t("app.f.ageMax")}
                   value={ageMax}
                   onChangeText={setAgeMax}
                   keyboardType="number-pad"
@@ -386,7 +419,7 @@ export default function Application() {
                 />
                 <SelectField
                   half
-                  label="Avez-vous des enfants ? (facultatif)"
+                  label={t("app.f.children")}
                   options={CHILDREN}
                   value={children}
                   onChange={setChildren}
@@ -396,7 +429,7 @@ export default function Application() {
               <Row>
                 <Field
                   half
-                  label="Niveau d’études (facultatif)"
+                  label={t("app.f.education")}
                   value={education}
                   onChangeText={setEducation}
                 />
@@ -404,25 +437,26 @@ export default function Application() {
               </Row>
 
               <Field
-                label="Nom d’utilisateur TikTok"
+                label={t("app.f.tiktok")}
                 value={tiktok}
                 onChangeText={setTiktok}
                 autoCapitalize="none"
                 placeholder="@kofi_m"
                 error={errors.tiktok_username}
-                hint="Vous devez suivre la page officielle TOGOLOVE sur TikTok. Notre équipe le vérifiera manuellement."
+                hint={t("app.f.tiktokHint")}
               />
               <TikTokButton variant="light" />
             </Grid>
 
             {Object.keys(errors).length > 0 && (
-              <Text style={styles.summaryError}>
-                Veuillez corriger les champs en rouge ci-dessus.
-              </Text>
+              <Text style={styles.summaryError}>{t("app.err.fix")}</Text>
             )}
 
             <View style={styles.continueWrap}>
-              <PrimaryButton title="Continuer" onPress={onContinue} />
+              <PrimaryButton
+                title={t("common.continue")}
+                onPress={onContinue}
+              />
             </View>
           </View>
         )}
@@ -439,7 +473,7 @@ export default function Application() {
 
         {step === 3 && (
           <View>
-            <Text style={styles.heading}>Vérifiez vos informations</Text>
+            <Text style={styles.heading}>{t("app.review.title")}</Text>
 
             <View style={styles.reviewBox}>
               {reviewRows.map(([k, v]) => (
@@ -450,27 +484,27 @@ export default function Application() {
               ))}
             </View>
 
-            <Text style={styles.photosLabel}>Vos 5 photos</Text>
+            <Text style={styles.photosLabel}>{t("app.review.photos")}</Text>
             <View style={styles.thumbs}>
               {photos.map((uri, i) => (
                 <Image key={i} source={{ uri }} style={styles.thumb} />
               ))}
             </View>
 
-            <Text style={styles.notice}>
-              Une fois envoyée, votre candidature ne peut plus être modifiée.
-              Seul l’administrateur TOGOLOVE peut voir vos photos.
-            </Text>
+            <Text style={styles.notice}>{t("app.review.notice")}</Text>
 
             {submitError && (
               <Text style={styles.summaryError}>{submitError}</Text>
             )}
 
             <ButtonRow>
-              <SecondaryButton title="Retour" onPress={() => setStep(2)} />
+              <SecondaryButton
+                title={t("common.backBtn")}
+                onPress={() => setStep(2)}
+              />
               <PrimaryButton
                 title={
-                  submitting ? "Envoi en cours..." : "Envoyer ma candidature"
+                  submitting ? t("app.review.sending") : t("app.review.send")
                 }
                 disabled={submitting}
                 onPress={onSubmit}

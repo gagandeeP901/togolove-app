@@ -13,6 +13,8 @@ import {
 } from "../components/ui";
 import { ENV } from "../config/env";
 import { fonts, light } from "../config/theme";
+import type { TranslationKey } from "../i18n";
+import { useT } from "../i18n";
 
 type StatusData = {
   status: string;
@@ -28,53 +30,53 @@ type ConfigResponse = {
 
 type StepState = "done" | "current" | "todo" | "failed";
 type Step = { label: string; state: StepState };
+type T = (key: TranslationKey) => string;
 
-const DEMO_OPTIONS = [
-  { value: "pending", label: "En attente" },
-  { value: "approved", label: "Approuvée" },
-  { value: "payment_pending", label: "Paiement en cours" },
-  { value: "active", label: "Active" },
-  { value: "rejected", label: "Refusée" },
-  { value: "suspended", label: "Suspendue" },
+const DEMO_OPTIONS: { value: string; key: TranslationKey }[] = [
+  { value: "pending", key: "status.chip.pending" },
+  { value: "approved", key: "status.chip.approved" },
+  { value: "payment_pending", key: "status.chip.payment_pending" },
+  { value: "active", key: "status.chip.active" },
+  { value: "rejected", key: "status.chip.rejected" },
+  { value: "suspended", key: "status.chip.suspended" },
 ];
 
-const BASE: Step[] = [
-  { label: "Profil complété", state: "done" },
-  { label: "Photos envoyées", state: "done" },
-  { label: "Candidature envoyée", state: "done" },
-];
-
-function timelineFor(status: string): Step[] {
+function timelineFor(status: string, t: T): Step[] {
+  const base: Step[] = [
+    { label: t("tl.profile"), state: "done" },
+    { label: t("tl.photos"), state: "done" },
+    { label: t("tl.sent"), state: "done" },
+  ];
   switch (status) {
     case "pending":
       return [
-        ...BASE,
-        { label: "Examen en cours", state: "current" },
-        { label: "Décision", state: "todo" },
+        ...base,
+        { label: t("tl.review"), state: "current" },
+        { label: t("tl.decision"), state: "todo" },
       ];
     case "approved":
       return [
-        ...BASE,
-        { label: "Candidature approuvée", state: "done" },
-        { label: "Paiement", state: "current" },
-        { label: "Membre actif", state: "todo" },
+        ...base,
+        { label: t("tl.approved"), state: "done" },
+        { label: t("tl.payment"), state: "current" },
+        { label: t("tl.member"), state: "todo" },
       ];
     case "payment_pending":
       return [
-        ...BASE,
-        { label: "Candidature approuvée", state: "done" },
-        { label: "Paiement en cours", state: "current" },
-        { label: "Membre actif", state: "todo" },
+        ...base,
+        { label: t("tl.approved"), state: "done" },
+        { label: t("tl.paymentPending"), state: "current" },
+        { label: t("tl.member"), state: "todo" },
       ];
     case "active":
       return [
-        ...BASE,
-        { label: "Candidature approuvée", state: "done" },
-        { label: "Paiement reçu", state: "done" },
-        { label: "Membre actif", state: "done" },
+        ...base,
+        { label: t("tl.approved"), state: "done" },
+        { label: t("tl.paid"), state: "done" },
+        { label: t("tl.member"), state: "done" },
       ];
     case "rejected":
-      return [...BASE, { label: "Candidature refusée", state: "failed" }];
+      return [...base, { label: t("tl.rejected"), state: "failed" }];
     default:
       return [];
   }
@@ -84,44 +86,54 @@ function money(n: number) {
   return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
 }
 
-function infoFor(status: string, fee: number | null, supportEmail: string) {
+function infoFor(
+  status: string,
+  fee: number | null,
+  supportEmail: string,
+  t: T,
+) {
   switch (status) {
     case "pending":
       return {
-        title: "En attente",
-        text: "Votre candidature est en cours d’examen par l’équipe TOGOLOVE. Vous serez informé(e) dès qu’une décision sera prise.",
+        title: t("status.pending.title"),
+        text: t("status.pending.text"),
       };
     case "approved":
       return {
-        title: "Candidature approuvée",
-        text: `Félicitations ! Pour activer votre adhésion, réglez les frais d’inscription uniques${
-          fee ? ` de ${money(fee)}` : ""
+        title: t("status.approved.title"),
+        text: `${t("status.approved.text")}${
+          fee ? ` ${t("status.approved.of")} ${money(fee)}` : ""
         }.`,
       };
     case "payment_pending":
       return {
-        title: "Paiement en cours",
-        text: "Nous attendons la confirmation de votre paiement. Cela peut prendre quelques instants.",
+        title: t("status.paymentPending.title"),
+        text: t("payment.waitingText"),
       };
     case "active":
       return {
-        title: "Adhésion active",
-        text: "Votre adhésion est active. Vous serez notifié(e) lorsqu’une mise en relation vous sera proposée.",
+        title: t("status.active.title"),
+        text: t("payment.paidText").replace(/^[^!]*!\s*/, ""),
       };
     case "rejected":
       return {
-        title: "Candidature refusée",
-        text: "Nous sommes désolés, votre candidature n’a pas été retenue.",
+        title: t("status.rejected.title"),
+        text: t("status.rejected.text"),
       };
     case "suspended":
       return {
-        title: "Compte suspendu",
-        text: `Votre compte est suspendu.${
-          supportEmail ? ` Contactez le support : ${supportEmail}.` : ""
+        title: t("status.suspended.title"),
+        text: `${t("status.suspended.text")}${
+          supportEmail
+            ? ` ${t("status.suspended.contact")} ${supportEmail}.`
+            : ""
         }`,
       };
     default:
-      return { title: "Statut", text: `Statut : ${status}` };
+      return {
+        title: t("status.default.title"),
+        text: `${t("status.default.text")} ${status}`,
+      };
   }
 }
 
@@ -140,6 +152,7 @@ function demoData(status: string): StatusData {
 
 export default function Status() {
   const router = useRouter();
+  const t = useT();
   const [live, setLive] = useState<StatusData | null>(null);
   const [demo, setDemo] = useState<string | null>(null);
   const [fee, setFee] = useState<number | null>(null);
@@ -183,36 +196,36 @@ export default function Status() {
   }
 
   const data = demo ? demoData(demo) : live;
-  const info = data ? infoFor(data.status, fee, supportEmail) : null;
-  const steps = data ? timelineFor(data.status) : [];
+  const info = data ? infoFor(data.status, fee, supportEmail, t) : null;
+  const steps = data ? timelineFor(data.status, t) : [];
 
   return (
     <Screen>
       <View style={styles.topBar}>
         <Link href="/" replace style={styles.back}>
-          ← Accueil
+          {t("common.home")}
         </Link>
         <Link href="/settings" asChild>
           <Pressable
             style={styles.settingsBtn}
             accessibilityRole="link"
-            accessibilityLabel="Réglages"
+            accessibilityLabel={t("settings.title")}
           >
             <Ionicons
               name="settings-outline"
               size={18}
               color={light.pageGold}
             />
-            <Text style={styles.back}>Réglages</Text>
+            <Text style={styles.back}>{t("settings.title")}</Text>
           </Pressable>
         </Link>
       </View>
 
-      <PageTitle>Votre candidature</PageTitle>
+      <PageTitle>{t("app.title")}</PageTitle>
 
       {ENV.USE_MOCKS && (
         <View style={styles.demo}>
-          <Text style={styles.demoLabel}>Aperçu (démo) :</Text>
+          <Text style={styles.demoLabel}>{t("status.demo")}</Text>
           <View style={styles.demoChips}>
             {DEMO_OPTIONS.map((o) => {
               const on = demo === o.value;
@@ -225,7 +238,7 @@ export default function Status() {
                   <Text
                     style={[styles.demoChipText, on && styles.demoChipTextOn]}
                   >
-                    {o.label}
+                    {t(o.key)}
                   </Text>
                 </Pressable>
               );
@@ -235,12 +248,12 @@ export default function Status() {
       )}
 
       <Card>
-        {!data && !loadError && <Text style={styles.muted}>Chargement...</Text>}
+        {!data && !loadError && (
+          <Text style={styles.muted}>{t("common.loading")}</Text>
+        )}
 
         {!data && loadError && (
-          <Text style={styles.muted}>
-            Impossible de charger le statut. Vérifiez votre connexion.
-          </Text>
+          <Text style={styles.muted}>{t("status.loadError")}</Text>
         )}
 
         {data && info && (
@@ -250,7 +263,7 @@ export default function Status() {
 
             {data.status === "rejected" && data.rejection_reason && (
               <View style={styles.reasonBox}>
-                <Text style={styles.reasonLabel}>Motif</Text>
+                <Text style={styles.reasonLabel}>{t("status.reason")}</Text>
                 <Text style={styles.reasonText}>{data.rejection_reason}</Text>
               </View>
             )}
@@ -258,7 +271,7 @@ export default function Status() {
             {steps.length > 0 && (
               <View style={styles.timeline}>
                 {steps.map((step, i) => (
-                  <View key={step.label}>
+                  <View key={`${i}-${step.label}`}>
                     <View style={styles.row}>
                       <View
                         style={[
@@ -309,7 +322,9 @@ export default function Status() {
             {data.status === "approved" && data.can_pay && (
               <ButtonRow>
                 <PrimaryButton
-                  title={fee ? `Payer ${money(fee)}` : "Payer"}
+                  title={
+                    fee ? `${t("payment.pay")} ${money(fee)}` : t("payment.pay")
+                  }
                   onPress={() => router.push("/payment")}
                 />
               </ButtonRow>
@@ -318,7 +333,7 @@ export default function Status() {
             {data.status === "payment_pending" && (
               <ButtonRow>
                 <SecondaryButton
-                  title={checking ? "Vérification..." : "Vérifier le paiement"}
+                  title={checking ? t("status.checking") : t("payment.check")}
                   onPress={onCheckPayment}
                 />
               </ButtonRow>

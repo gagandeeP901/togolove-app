@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { deletePhoto, uploadPhoto } from "../api/photos";
 import { fonts, light } from "../config/theme";
+import { useT } from "../i18n";
 import { compressImage } from "../utils/compressImage";
 import { ButtonRow, PrimaryButton, SecondaryButton } from "./ui";
 
@@ -22,6 +23,7 @@ export default function PhotoStep(props: {
   onBack: () => void;
   onNext: (uris: string[]) => void;
 }) {
+  const t = useT();
   const [slots, setSlots] = useState<Record<number, SlotState>>({
     1: { uri: null, busy: false },
     2: { uri: null, busy: false },
@@ -50,7 +52,7 @@ export default function PhotoStep(props: {
 
       const asset = res.assets[0];
       if (Math.min(asset.width, asset.height) < MIN_SIDE) {
-        setError("Photo trop petite : 600 px minimum sur le plus petit côté.");
+        setError(t("photos.tooSmall"));
         return;
       }
 
@@ -62,7 +64,7 @@ export default function PhotoStep(props: {
     } catch (e) {
       console.log("PHOTO ERROR", e);
       patch(slot, { busy: false });
-      setError("Échec de l’envoi. Réessayez.");
+      setError(t("photos.fail"));
       setDetail(e instanceof Error ? e.message : String(e));
     }
   }
@@ -74,18 +76,17 @@ export default function PhotoStep(props: {
       patch(slot, { uri: null, busy: false });
     } catch {
       patch(slot, { busy: false });
-      setError("Impossible de supprimer. Réessayez.");
+      setError(t("photos.removeFail"));
     }
   }
 
   return (
     <View>
-      <Text style={styles.heading}>Ajoutez exactement 5 photos</Text>
-      <Text style={styles.sub}>
-        Seul l’administrateur TOGOLOVE peut voir vos photos. JPEG, PNG ou WebP,
-        5 Mo maximum, 600 px minimum.
+      <Text style={styles.heading}>{t("photos.title")}</Text>
+      <Text style={styles.sub}>{t("photos.sub")}</Text>
+      <Text style={styles.count}>
+        {t("photos.count").replace("{n}", String(count))}
       </Text>
-      <Text style={styles.count}>{count} / 5 photos</Text>
 
       <View style={styles.grid}>
         {SLOTS.map((slot) => {
@@ -108,7 +109,7 @@ export default function PhotoStep(props: {
               ) : (
                 <>
                   <Text style={styles.plus}>+</Text>
-                  <Text style={styles.add}>Ajouter</Text>
+                  <Text style={styles.add}>{t("photos.add")}</Text>
                 </>
               )}
               {s.busy && s.uri && (
@@ -117,7 +118,9 @@ export default function PhotoStep(props: {
                 </View>
               )}
               <View style={styles.pill}>
-                <Text style={styles.pillText}>Photo {slot}</Text>
+                <Text style={styles.pillText}>
+                  {t("photos.label").replace("{n}", String(slot))}
+                </Text>
               </View>
             </Pressable>
           );
@@ -126,13 +129,15 @@ export default function PhotoStep(props: {
 
       {error && <Text style={styles.error}>{error}</Text>}
       {__DEV__ && detail ? (
-        <Text style={styles.detail}>Détail technique (dev) : {detail}</Text>
+        <Text style={styles.detail}>
+          {t("photos.tech")} {detail}
+        </Text>
       ) : null}
 
       <ButtonRow>
-        <SecondaryButton title="Retour" onPress={props.onBack} />
+        <SecondaryButton title={t("common.backBtn")} onPress={props.onBack} />
         <PrimaryButton
-          title="Continuer"
+          title={t("common.continue")}
           disabled={count < 5}
           onPress={() => props.onNext(SLOTS.map((n) => slots[n].uri as string))}
         />

@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { fonts, light } from "../config/theme";
+import { useT } from "../i18n";
 
 type Props = {
   label: string;
@@ -32,6 +33,7 @@ const display = (iso: string) => {
 };
 
 export default function DateField(props: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [temp, setTemp] = useState<Date>(new Date(2000, 0, 1));
   const today = new Date();
@@ -51,7 +53,7 @@ export default function DateField(props: Props) {
         onPress={openPicker}
       >
         <Text style={[s.value, !props.value && s.placeholder]}>
-          {props.value ? display(props.value) : "jj/mm/aaaa"}
+          {props.value ? display(props.value) : t("date.placeholder")}
         </Text>
         <Text style={s.icon}>📅</Text>
       </Pressable>
