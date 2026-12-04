@@ -14,6 +14,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import { colors } from "../config/theme";
 import { loadLocale } from "../i18n";
+import { usePushSetup } from "../push/notifications";
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -29,6 +30,9 @@ export default function RootLayout() {
   useEffect(() => {
     loadLocale();
   }, []);
+
+  // Push notifications
+  usePushSetup();
 
   // Wait for the fonts (or an error) so text never flashes in the wrong font.
   if (!loaded && !error) {

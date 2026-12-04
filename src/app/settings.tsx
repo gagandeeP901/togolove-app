@@ -2,22 +2,30 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+
 import { apiRequest } from "../api/client";
 import { clearToken } from "../auth/session";
+import { unregisterPush } from "../push/notifications";
+
 import { Card, PageTitle, Screen } from "../components/ui";
 import { fonts, light } from "../config/theme";
 import type { TranslationKey } from "../i18n";
 import { useLocale, useT } from "../i18n";
 
-// Pages of the TOGOLOVE website (made by the other developer)
+// Pages of the TOGOLOVE website
 const SITE = "https://togolove-cahr.vercel.app";
+
 const LEGAL: { key: TranslationKey; url: string }[] = [
   { key: "settings.terms", url: `${SITE}/conditions` },
   { key: "settings.privacy", url: `${SITE}/confidentialite` },
   { key: "settings.refund", url: `${SITE}/remboursement` },
 ];
 
-type ConfigResponse = { data: { support_email: string } };
+type ConfigResponse = {
+  data: {
+    support_email: string;
+  };
+};
 
 function RowItem(props: {
   label: string;
@@ -37,8 +45,10 @@ function RowItem(props: {
         <Text style={[styles.rowText, props.danger && styles.rowDanger]}>
           {props.label}
         </Text>
+
         {props.sub ? <Text style={styles.rowSub}>{props.sub}</Text> : null}
       </View>
+
       <Text style={styles.chevron}>{props.right ?? "›"}</Text>
     </Pressable>
   );
@@ -48,11 +58,13 @@ export default function Settings() {
   const router = useRouter();
   const t = useT();
   const locale = useLocale();
+
   const [busy, setBusy] = useState(false);
   const [supportEmail, setSupportEmail] = useState<string | null>(null);
+
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
-  // Support e-mail comes from GET /config (contract rule 11)
+  // Support email comes from GET /config
   useEffect(() => {
     apiRequest<ConfigResponse>("GET", "/config")
       .then((res) => setSupportEmail(res.data.support_email))
@@ -60,20 +72,44 @@ export default function Settings() {
   }, []);
 
   function goBack() {
-    if (router.canGoBack()) router.back();
-    else router.replace("/");
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
   }
 
+  // Logout function
   async function logout() {
     if (busy) return;
+
     setBusy(true);
+
     try {
-      await apiRequest("POST", "/auth/logout");
-    } catch {
-      // even if the server cannot be reached, the user is logged out on this device
+      // STEP 1: Unregister push notification device FIRST
+      try {
+        await unregisterPush();
+      } catch (error) {
+        console.warn("Push unregister failed:", error);
+      }
+
+      // STEP 2: Logout from server
+      try {
+        await apiRequest("POST", "/auth/logout");
+      } catch {
+        // Continue logout if server is unavailable
+      }
+
+      // STEP 3: Clear local authentication token
+      await clearToken();
+
+      // STEP 4: Redirect to home
+      router.replace("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setBusy(false);
     }
-    await clearToken();
-    router.replace("/");
   }
 
   return (
@@ -86,6 +122,7 @@ export default function Settings() {
 
       <Card>
         <Text style={styles.section}>{t("settings.preferences")}</Text>
+
         <RowItem
           label={t("settings.language")}
           right={`${locale === "fr" ? "Français" : "English"}  ›`}
@@ -96,6 +133,7 @@ export default function Settings() {
 
       <Card>
         <Text style={styles.section}>{t("settings.legal")}</Text>
+
         {LEGAL.map((l, i) => (
           <RowItem
             key={l.url}
@@ -108,11 +146,13 @@ export default function Settings() {
 
       <Card>
         <Text style={styles.section}>{t("settings.assistance")}</Text>
+
         <RowItem
           label={t("settings.report")}
           last={!supportEmail}
           onPress={() => router.push("/report")}
         />
+
         {supportEmail ? (
           <RowItem
             label={t("settings.support")}
@@ -125,11 +165,13 @@ export default function Settings() {
 
       <Card>
         <Text style={styles.section}>{t("settings.account")}</Text>
+
         <RowItem
           label={busy ? t("settings.loggingOut") : t("settings.logout")}
           right=""
           onPress={logout}
         />
+
         <RowItem
           label={t("settings.delete")}
           danger
@@ -148,13 +190,19 @@ export default function Settings() {
 }
 
 const styles = StyleSheet.create({
-  back: { fontFamily: fonts.sans, color: light.pageGold, fontSize: 15 },
+  back: {
+    fontFamily: fonts.sans,
+    color: light.pageGold,
+    fontSize: 15,
+  },
+
   section: {
     fontFamily: fonts.serif,
     fontSize: 18,
     color: light.text,
     marginBottom: 4,
   },
+
   row: {
     minHeight: 52,
     flexDirection: "row",
@@ -165,17 +213,47 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     gap: 10,
   },
-  rowLast: { borderBottomWidth: 0 },
-  rowLeft: { flexShrink: 1 },
-  rowText: { fontFamily: fonts.sans, fontSize: 15, color: light.text },
+
+  rowLast: {
+    borderBottomWidth: 0,
+  },
+
+  rowLeft: {
+    flexShrink: 1,
+  },
+
+  rowText: {
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    color: light.text,
+  },
+
   rowSub: {
     fontFamily: fonts.sans,
     fontSize: 12,
     color: light.textMuted,
     marginTop: 2,
   },
-  rowDanger: { fontFamily: fonts.sansSemiBold, color: "#B3261E" },
-  chevron: { fontFamily: fonts.sans, fontSize: 16, color: light.textMuted },
-  footer: { alignItems: "center", marginTop: 24 },
-  version: { fontFamily: fonts.sans, fontSize: 12, color: light.pageMuted },
+
+  rowDanger: {
+    fontFamily: fonts.sansSemiBold,
+    color: "#B3261E",
+  },
+
+  chevron: {
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    color: light.textMuted,
+  },
+
+  footer: {
+    alignItems: "center",
+    marginTop: 24,
+  },
+
+  version: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    color: light.pageMuted,
+  },
 });

@@ -8,6 +8,7 @@ import { getMatchMock, listMatchesMock, respondMock } from "./matches";
 // suspended@test.com. Anything else = draft.
 // Password "wrongpass" = wrong credentials (401).
 // Register with taken@test.com = email already used (422).
+
 const KNOWN = [
   "draft",
   "pending",
@@ -31,8 +32,12 @@ let restored = false;
 // The real app never does this: only the backend decides.
 export function setMockPaymentOutcome(outcome: PaymentOutcome) {
   mockPaymentOutcome = outcome;
+
   if (outcome === "paid") mockStatus = "active";
-  if (outcome === "failed" || outcome === "cancelled") mockStatus = "approved";
+
+  if (outcome === "failed" || outcome === "cancelled") {
+    mockStatus = "approved";
+  }
 }
 
 function statusFromEmail(email: string) {
@@ -44,6 +49,7 @@ function statusFromEmail(email: string) {
 // The saved token contains the e-mail, so we can rebuild the demo account.
 function restoreFromToken(token?: string | null) {
   if (restored || !token || !token.startsWith(TOKEN_PREFIX)) return;
+
   restored = true;
   mockEmail = token.slice(TOKEN_PREFIX.length);
   mockStatus = statusFromEmail(mockEmail);
@@ -68,7 +74,12 @@ function apiError(
   message: string,
   errors?: Record<string, string[]>,
 ) {
-  return { status, code, message, ...(errors ? { errors } : {}) };
+  return {
+    status,
+    code,
+    message,
+    ...(errors ? { errors } : {}),
+  };
 }
 
 export function getMock(
@@ -98,12 +109,29 @@ export function getMock(
   }
 
   // Matches
-  if (method === "GET" && path === "/me/matches") return listMatchesMock();
+  if (method === "GET" && path === "/me/matches") {
+    return listMatchesMock();
+  }
+
   const detail = /^\/me\/matches\/(\d+)$/.exec(path);
-  if (method === "GET" && detail) return getMatchMock(Number(detail[1]));
+
+  if (method === "GET" && detail) {
+    return getMatchMock(Number(detail[1]));
+  }
+
   const respond = /^\/matches\/(\d+)\/respond$/.exec(path);
+
   if (method === "POST" && respond) {
     return respondMock(Number(respond[1]), String(b.decision));
+  }
+
+  // DELETE /me/devices/{id} (push)
+  if (method === "DELETE" && /^\/me\/devices\/\d+$/.test(path)) {
+    return {
+      data: {
+        message: "device_removed",
+      },
+    };
   }
 
   switch (key) {
@@ -114,39 +142,55 @@ export function getMock(
       const email = String(b.email ?? "")
         .trim()
         .toLowerCase();
+
       if (email === "taken@test.com") {
         throw apiError(422, "validation_error", "Données invalides.", {
           email: ["Cette adresse e-mail est déjà utilisée."],
         });
       }
+
       restored = true;
       mockEmail = email;
       mockStatus = "draft";
-      return { data: authPayload() };
+
+      return {
+        data: authPayload(),
+      };
     }
 
     case "POST /auth/login": {
       const email = String(b.email ?? "")
         .trim()
         .toLowerCase();
+
       const password = String(b.password ?? "");
+
       if (password === "wrongpass") {
         throw apiError(401, "unauthenticated", "Identifiants incorrects.");
       }
+
       restored = true;
       mockEmail = email;
       mockStatus = statusFromEmail(email);
-      return { data: authPayload() };
+
+      return {
+        data: authPayload(),
+      };
     }
 
     case "POST /auth/logout":
-      return { data: { message: "logged_out" } };
+      return {
+        data: {
+          message: "logged_out",
+        },
+      };
 
     case "POST /auth/forgot-password":
       return {}; // 200 always (no user enumeration)
 
     case "GET /auth/me": {
       const s = statusDataFor(mockStatus);
+
       return {
         data: {
           id: 12,
@@ -160,17 +204,19 @@ export function getMock(
       };
     }
 
-    case "POST /application/submit": {
+    case "POST /application/submit":
       mockStatus = "pending";
       return submitMock;
-    }
 
     case "GET /application/status":
-      return { data: statusDataFor(mockStatus) };
+      return {
+        data: statusDataFor(mockStatus),
+      };
 
     case "POST /payments/initiate": {
       mockStatus = "payment_pending";
       mockPaymentOutcome = "pending";
+
       return {
         data: {
           payment_id: 7,
@@ -184,7 +230,11 @@ export function getMock(
 
     // Contract §9: account endpoints
     case "PUT /me/locale":
-      return { data: { locale: String(b.locale ?? "fr") } };
+      return {
+        data: {
+          locale: String(b.locale ?? "fr"),
+        },
+      };
 
     case "POST /me/delete-request": {
       // demo: the password "wrongpass" is rejected
@@ -193,12 +243,30 @@ export function getMock(
           password: ["Mot de passe incorrect."],
         });
       }
-      return { data: { message: "deletion_requested" } };
+
+      return {
+        data: {
+          message: "deletion_requested",
+        },
+      };
     }
+
+    // Register push notification device
+    case "POST /me/devices":
+      return {
+        data: {
+          id: 5,
+        },
+      };
 
     // Contract §11: "Report a problem"
     case "POST /support/report":
-      return { data: { id: 4, status: "open" } };
+      return {
+        data: {
+          id: 4,
+          status: "open",
+        },
+      };
 
     default:
       throw new Error(`No mock yet for ${key}`);
